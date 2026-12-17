@@ -1,1 +1,8 @@
-<img src="{{ asset('brand/nonox.svg') }}" alt="NONOX" {{ $attributes->merge(['class' => 'h-7 w-auto']) }}>
+@if(config('app.brand_name', 'NONOX') === 'NONOX')
+    <img src="{{ asset('brand/nonox.svg') }}" alt="NONOX" {{ $attributes->merge(['class' => 'h-7 w-auto']) }}>
+@else
+    <span {{ $attributes->class(['inline-flex w-auto items-center gap-2 whitespace-nowrap font-semibold leading-none']) }}>
+        <span aria-hidden="true" class="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-[#163B68] text-xs font-bold text-white ring-1 ring-[#F4C542]">WT</span>
+        <span>{{ config('app.brand_name') }}</span>
+    </span>
+@endif

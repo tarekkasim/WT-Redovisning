@@ -5,6 +5,8 @@ declare(strict_types=1);
 return [
     'name' => env('APP_NAME', 'NONOX Ekonomisystem'),
 
+    'brand_name' => env('WT_BRAND_NAME', 'NONOX'),
+
     /*
     | Major and minor version. The build number from nonox:build-info is
     | appended (0.9.117) and written into exported files, such as SIE #PROGRAM.

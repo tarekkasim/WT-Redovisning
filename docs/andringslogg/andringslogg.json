@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-17-wt-installationsvarumarke",
+      "datum": "2026-12-17T00:00:00+01:00",
+      "rubrik": "Valbart installationsvarumärke för WT Redovisning",
+      "beskrivning": "En testinstallation kan visa WT Redovisning på inloggningen, i sidfoten och sidtiteln. Originalets standardvarumärke och licensangivelser finns kvar; de publika säljsidorna behöver separat granskning.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
       "id": "2026-12-05-villkor-1-9",
       "datum": "2026-12-05T08:00:00+01:00",
       "rubrik": "Villkor och biträdesavtal version 1.9",

@@ -35,7 +35,7 @@
                 <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-500 font-bold text-white" aria-hidden="true">{{ $currentCompany ? $initial($currentCompany->name) : 'N' }}</span>
             @endif
             <span class="min-w-0">
-                <span class="block truncate font-semibold leading-tight">{{ $currentCompany?->name ?? 'NONOX' }}</span>
+                <span class="block truncate font-semibold leading-tight">{{ $currentCompany?->name ?? config('app.brand_name', 'NONOX') }}</span>
                 @if($openSection && $openSection->route !== 'dashboard')
                     {{-- Where you are, since the pages of the section are in the menu on a small screen. --}}
                     <span class="block truncate text-xs text-stone-300">{{ $openSection->label }}@if($openPage && $openPage->label !== $openSection->label) · {{ $openPage->label }}@endif</span>
