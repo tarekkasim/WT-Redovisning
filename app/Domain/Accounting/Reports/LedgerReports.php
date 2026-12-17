@@ -8,6 +8,7 @@ use App\Models\Account;
 use App\Models\FiscalYear;
 use App\Models\Voucher;
 use App\Models\VoucherRow;
+use App\Support\Tenancy\CompanyScope;
 use App\Support\Tenancy\CurrentCompany;
 use App\Support\Tenancy\DimensionScope;
 use Carbon\CarbonImmutable;
@@ -317,6 +318,11 @@ final class LedgerReports
     /** @return Collection<int, Account> */
     private function accounts(): Collection
     {
+        // Explicit scope bypasses must not seed or reuse a tenant-scoped cache.
+        if (CompanyScope::isBypassed()) {
+            return Account::query()->orderBy('number')->get();
+        }
+
         $companyId = CurrentCompany::id();
 
         // A report service may be reused across explicit company contexts (for example

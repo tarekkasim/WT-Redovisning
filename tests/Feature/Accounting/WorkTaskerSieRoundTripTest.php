@@ -129,6 +129,9 @@ it('preserves two years of bookkeeping and refuses duplicate or wrong-company SI
         ->and(Voucher::query()->count())->toBe(4)
         ->and(app(LedgerVerifier::class)->verify($target))->toMatchArray(['ok' => true, 'vouchers' => 4]);
 
+    CurrentCompany::set(null);
+    expect($reports->trialBalance(LedgerQuery::forYear($year))['rows'])->toBe([]);
+
     CurrentCompany::set($source);
     $this->actingAs($sourceOwner);
 
