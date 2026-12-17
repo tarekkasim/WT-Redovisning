@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\User;
 use App\Support\Accessibility\PageTitle;
 use Illuminate\Support\Facades\Blade;
 
@@ -26,8 +27,30 @@ it('preserves the original application mark and title when not rebranded', funct
 it('shows the opt-in brand on the actual sign-in page', function () {
     config(['app.brand_name' => 'WT Redovisning', 'app.name' => 'WT Redovisning']);
 
-    $this->get(route('login'))->assertOk()
+    $response = $this->get(route('login'))->assertOk()
         ->assertSee('<title>Logga in – WT Redovisning</title>', false)
         ->assertSee('class="wt-mark">WT Redovisning</span>', false)
         ->assertDontSee('brand/nonox.svg', false);
+
+    expect($response->getContent())->toMatch('~<html[^>]+data-wt-brand[^>]*>~');
+});
+
+it('shows the installation brand above the company selector without hiding the company', function () {
+    config(['app.brand_name' => 'WT Redovisning']);
+    $user = User::factory()->withCompany()->create();
+
+    $this->actingAs($user)->get(route('dashboard'))->assertOk()
+        ->assertSee('data-wt-brand', false)
+        ->assertSee('data-wt-sidebar-brand', false)
+        ->assertSee('WT Redovisning')
+        ->assertSee($user->currentCompany()->name);
+});
+
+it('does not apply the WT theme or extra sidebar mark by default', function () {
+    config(['app.brand_name' => 'NONOX']);
+    $user = User::factory()->withCompany()->create();
+
+    $this->actingAs($user)->get(route('dashboard'))->assertOk()
+        ->assertDontSee('data-wt-brand', false)
+        ->assertDontSee('data-wt-sidebar-brand', false);
 });

@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-17-wt-fargprofil",
+      "datum": "2026-12-17T00:01:00+01:00",
+      "rubrik": "Egen färgprofil för WT Redovisning",
+      "beskrivning": "WT-installationen får blå knappar och länkar, marinblå meny, ljus bakgrund och en tydlig produktidentitet ovanför företagsväljaren. Företagens egna färger och originalets standardprofil bevaras.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
       "id": "2026-12-17-wt-installationsvarumarke",
       "datum": "2026-12-17T00:00:00+01:00",
       "rubrik": "Valbart installationsvarumärke för WT Redovisning",

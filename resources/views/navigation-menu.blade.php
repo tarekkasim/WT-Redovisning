@@ -32,7 +32,7 @@
             @if($firmBrand?->logoUrl())
                 <span class="flex h-9 w-14 shrink-0 items-center justify-center rounded-lg bg-white p-1" aria-hidden="true"><img src="{{ $firmBrand->logoUrl() }}" alt="" class="max-h-7 max-w-full object-contain"></span>
             @else
-                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-500 font-bold text-white" aria-hidden="true">{{ $currentCompany ? $initial($currentCompany->name) : 'N' }}</span>
+                <span class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent-500 font-bold text-white" aria-hidden="true">{{ $initial($currentCompany?->name ?? config('app.brand_name', 'NONOX')) }}</span>
             @endif
             <span class="min-w-0">
                 <span class="block truncate font-semibold leading-tight">{{ $currentCompany?->name ?? config('app.brand_name', 'NONOX') }}</span>

@@ -1,6 +1,6 @@
 @props(['title' => null])
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="sv" @if(config('app.brand_name') === 'WT Redovisning') data-wt-brand @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -43,6 +43,31 @@
                 --field: #1a1816;
                 --code: #2b2824;
                 color-scheme: dark;
+            }
+        }
+
+        :root:where([data-wt-brand]) {
+            --paper: #f3f6fa;
+            --ink: #122a46;
+            --muted: #475569;
+            --line: #d5deea;
+            --accent: #163b68;
+            --accent-ink: #ffffff;
+            --accent-soft: #dbeafe;
+            --code: #e7eef6;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:where([data-wt-brand]) {
+                --paper: #101e30;
+                --card: #192b42;
+                --ink: #f1f5f9;
+                --muted: #bbc9db;
+                --line: #41536b;
+                --accent: #93c5fd;
+                --accent-ink: #122a46;
+                --accent-soft: #213d61;
+                --field: #122239;
+                --code: #233750;
             }
         }
 

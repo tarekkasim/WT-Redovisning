@@ -45,3 +45,25 @@ a separate marketing and legal review. See QA issue 3.
 
 The original NONOX project is [STAFE-GROUP-AB/nonox](https://github.com/STAFE-GROUP-AB/nonox).
 The AGPL-3.0 license and all copyright and attribution notices remain.
+
+## Installation theme (second slice)
+
+The exact `WT_BRAND_NAME="WT Redovisning"` activates the blue palette and
+navy navigation shell with a yellow detail on the provisional wordmark.
+The sidebar identifies the installation above the company picker. The
+self-contained sign-in layout has matching light/dark colours. The same
+routes, permissions and accounting actions remain; a company/firm accent
+continues to override the default palette. The upstream styling remains
+unchanged when the installation brand is not WT Redovisning.
+
+Design decision: blue is the primary interaction colour; the default shade 500
+has about 4.56:1 contrast on white and 3.19:1 against navy. Yellow is only a
+wordmark accent, never a status indicator. The original paper/ink tokens
+remain unchanged for other installations. The initial prototype retains
+the existing navigation structure for usability and compatibility.
+
+Manual acceptance before merge/release: compare sign-in and dashboard
+desktop/mobile in both brands, verify keyboard focus and firm/company
+palette overrides. Browser screenshots and a full accessibility check
+are pending an available web test environment. Favicon, PWA identity,
+public landing page and document/email templates remain separate work.
