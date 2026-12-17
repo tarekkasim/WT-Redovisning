@@ -1,3 +1,11 @@
+# WT-Redovisning
+
+WorkTasker’s independently maintained distribution of NONOX. This fork is currently in development; no hosted WT-Redovisning service or production release is announced here. [WT-Redovisning CI](https://github.com/tarekkasim/WT-Redovisning/actions) · [Environment and release plan](docs/worktasker/environment-and-release.md) · [Branding setup](docs/worktasker/branding.md).
+
+The original documentation below describes **NONOX and its upstream service**, not WorkTasker’s hosting, prices, legal terms, or launch date. Source and attribution: [STAFE-GROUP-AB/nonox](https://github.com/STAFE-GROUP-AB/nonox), AGPL-3.0.
+
+---
+
 <div align="center">
 
 <a href="https://nonox.app">

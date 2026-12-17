@@ -38,7 +38,7 @@ final class PageTitle
     public static function compose(?string $page, ?string $company = null): string
     {
         $parts = array_values(array_filter([$page, $company], fn (?string $part): bool => $part !== null && trim($part) !== ''));
-        $parts[] = self::SUFFIX;
+        $parts[] = (string) config('app.brand_name', self::SUFFIX);
 
         return implode(' – ', array_unique($parts));
     }

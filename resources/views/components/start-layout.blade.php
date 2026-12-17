@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ? $title." – NONOX" : 'NONOX Ekonomisystem' }}</title>
+    <title>{{ $title ? $title.' – '.config('app.brand_name', 'NONOX') : config('app.name', 'NONOX Ekonomisystem') }}</title>
     @include('partials.favicon')
     <style>
         /*
@@ -61,6 +61,7 @@
         .brand img { height: 2.25rem; width: auto; display: block; }
         h1 { letter-spacing: -0.02em; }
         .brand span { color: var(--muted); font-size: .95rem; padding-left: .75rem; border-left: 1px solid var(--line); }
+        .brand .wt-mark { color: #fff; background: #163b68; border: 0; border-left: .3rem solid #f4c542; border-radius: .4rem; padding: .5rem .85rem; font-size: 1.15rem; font-weight: 700; }
         .card { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 2.25rem; }
         h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .5rem; letter-spacing: -.01em; }
         h2 { font-size: 1.15rem; margin: 0 0 .25rem; }
@@ -114,13 +115,13 @@
 </head>
 <body>
     <div class="shell">
-        <header class="brand"><picture><source srcset="{{ asset('brand/nonox-light.svg') }}" media="(prefers-color-scheme: dark)"><img src="{{ asset('brand/nonox.svg') }}" alt="NONOX"></picture><span>Ekonomisystem</span></header>
+        <header class="brand">@if(config('app.brand_name', 'NONOX') === 'NONOX')<picture><source srcset="{{ asset('brand/nonox-light.svg') }}" media="(prefers-color-scheme: dark)"><img src="{{ asset('brand/nonox.svg') }}" alt="NONOX"></picture><span>Ekonomisystem</span>@else<span class="wt-mark">{{ config('app.brand_name') }}</span>@endif</header>
 
         <main id="main">
             {{ $slot }}
         </main>
 
-        <footer>Fri programvara under AGPL-3.0. Din data stannar hos dig.<br><span style="font-variant-numeric:tabular-nums">NONOX {{ App\Support\Build\BuildInfo::line() }}</span></footer>
+        <footer>Fri programvara under AGPL-3.0. Din data stannar hos dig.<br><span style="font-variant-numeric:tabular-nums">{{ config('app.brand_name', 'NONOX') }} {{ App\Support\Build\BuildInfo::line() }}</span></footer>
     </div>
 
     <x-ui.toaster />
