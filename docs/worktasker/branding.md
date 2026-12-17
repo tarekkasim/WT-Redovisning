@@ -112,6 +112,8 @@ on WT installations. A seller's own logo/colours take precedence; the legal
 seller name, payment information, tax amounts and document content are not
 changed. The invoice email identifies the issuing company, not WorkTasker.
 Previously stored issued invoice PDFs are not rewritten; the existing immutable
-PDF mechanism remains untouched. Validate rendered PDF layout and mail delivery
+PDF mechanism remains untouched. Legacy invoices without a stored PDF (or a
+fallback render when stored bytes are unavailable) may use the new default
+colour, without changing their financial content. Validate rendered PDF layout and mail delivery
 in the restricted test environment before release. Other report and document
 templates remain a separate audit.
