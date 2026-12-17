@@ -8,6 +8,8 @@ use App\Models\Account;
 use App\Models\FiscalYear;
 use App\Models\Voucher;
 use App\Models\VoucherRow;
+use App\Support\Tenancy\CompanyScope;
+use App\Support\Tenancy\CurrentCompany;
 use App\Support\Tenancy\DimensionScope;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -57,6 +59,8 @@ final class LedgerReports
 
     /** @var Collection<int, Account>|null */
     private ?Collection $accounts = null;
+
+    private ?int $accountsCompanyId = null;
 
     /**
      * @return array{rows: list<array{number: int, name: string, opening: int, debit: int, credit: int, closing: int}>, totals: array{opening: int, debit: int, credit: int, closing: int}}
@@ -314,7 +318,21 @@ final class LedgerReports
     /** @return Collection<int, Account> */
     private function accounts(): Collection
     {
-        return $this->accounts ??= Account::query()->orderBy('number')->get();
+        // Explicit scope bypasses must not seed or reuse a tenant-scoped cache.
+        if (CompanyScope::isBypassed()) {
+            return Account::query()->orderBy('number')->get();
+        }
+
+        $companyId = CurrentCompany::id();
+
+        // A report service may be reused across explicit company contexts (for example
+        // in a batch or a migration check). Never reuse one company's account list.
+        if ($this->accounts === null || $this->accountsCompanyId !== $companyId) {
+            $this->accounts = Account::query()->orderBy('number')->get();
+            $this->accountsCompanyId = $companyId;
+        }
+
+        return $this->accounts;
     }
 
     /** @return Collection<int, Account> */

@@ -21,7 +21,7 @@ final class CompanyScope implements Scope
      */
     public function apply(Builder $builder, Model $model): void
     {
-        if (app(CompanyContext::class)->bypassDepth > 0) {
+        if (self::isBypassed()) {
             return;
         }
 
@@ -35,6 +35,11 @@ final class CompanyScope implements Scope
         }
 
         $builder->where($column, $companyId);
+    }
+
+    public static function isBypassed(): bool
+    {
+        return app(CompanyContext::class)->bypassDepth > 0;
     }
 
     /**
