@@ -72,7 +72,7 @@ try {
             assert.match(await page.locator('body').textContent(), /Demo AB/);
             assert.ok(await page.locator('[data-wt-brand]').count() > 0);
             if (width >= 700) {
-                const sidebar = page.locator('[data-wt-sidebar-brand] img');
+                const sidebar = page.locator('[data-wt-sidebar-brand] img:visible');
                 await sidebar.waitFor({ state: 'visible' });
                 await sidebar.evaluate(img => img.decode());
                 assert.match(await sidebar.getAttribute('src'), /wt-redovisning-light\.svg$/);
