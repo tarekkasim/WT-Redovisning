@@ -7,6 +7,9 @@ return [
 
     'brand_name' => env('WT_BRAND_NAME', 'NONOX'),
 
+    // Preview only: WT's own homepage, independent of upstream marketing.
+    'wt_preview_landing' => (bool) env('WT_PREVIEW_LANDING', false),
+
     /*
     | Major and minor version. The build number from nonox:build-info is
     | appended (0.9.117) and written into exported files, such as SIE #PROGRAM.

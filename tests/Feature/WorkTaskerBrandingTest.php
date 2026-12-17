@@ -79,3 +79,48 @@ it('ships the approved wordmark and its light and compact icon variants as vecto
 
     expect(Blade::render('<x-application-mark :dark="true" />'))->toContain('brand/wt-redovisning-light.svg');
 });
+
+
+it('shows only WT preview content and never inherits upstream sales copy', function () {
+    config([
+        'app.brand_name' => 'WT Redovisning',
+        'app.wt_preview_landing' => true,
+        'app.landing.enabled' => false,
+    ]);
+
+    $this->get(route('start'))->assertOk()
+        ->assertSee('Mer ordning. Bättre överblick.')
+        ->assertSee('brand/wt-redovisning.svg', false)
+        ->assertSee('noindex, nofollow')
+        ->assertSee(route('login'), false)
+        ->assertSee('https://github.com/tarekkasim/WT-Redovisning', false)
+        ->assertDontSee('995 kr')
+        ->assertDontSee('stafegroup.com')
+        ->assertDontSee('nonox.app')
+        ->assertDontSee('app.webmanifest', false);
+});
+
+it('does not expose the upstream landing page for WT even if its flag is accidentally enabled', function () {
+    config([
+        'app.brand_name' => 'WT Redovisning',
+        'app.wt_preview_landing' => false,
+        'app.landing.enabled' => true,
+    ]);
+    User::factory()->create();
+
+    $this->get(route('start'))->assertOk()
+        ->assertDontSee('Mer ordning. Bättre överblick.')
+        ->assertDontSee('Ditt system.')
+        ->assertDontSee('995 kr');
+});
+
+it('takes a signed in WT user straight to the dashboard regardless of preview settings', function () {
+    config([
+        'app.brand_name' => 'WT Redovisning',
+        'app.wt_preview_landing' => true,
+        'app.landing.enabled' => true,
+    ]);
+    $user = User::factory()->withCompany()->create();
+
+    $this->actingAs($user)->get(route('start'))->assertRedirect(route('dashboard'));
+});

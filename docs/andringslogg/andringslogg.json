@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-17-wt-startsida",
+      "datum": "2026-12-17T00:03:00+01:00",
+      "rubrik": "Egen förhandsvisning av WT Redovisning",
+      "beskrivning": "WT-installationen får en egen responsiv startsida med inloggning och översikt över ekonomifunktionerna. Förhandsvisningen är avstängd som standard och visar inga priser eller villkor från originalet.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
       "id": "2026-12-17-wt-logotyp",
       "datum": "2026-12-17T00:02:00+01:00",
       "rubrik": "Godkänd logotyp för WT Redovisning",

@@ -79,3 +79,21 @@ remain unchanged. The branded installation omits the upstream PWA manifest
 and Apple touch icon until a separate WT PWA package is ready. Public
 marketing remains disabled pending review. Verify both logo variants,
 favicon, and small-screen sizing in the browser before release.
+
+## Separate WT preview homepage
+
+Set `WT_PREVIEW_LANDING=true` only in an isolated WT installation with
+`WT_BRAND_NAME="WT Redovisning"` and `NONOX_LANDING_PAGE=false`. The start
+controller retains its setup checks and local first-run flow; signed-in WT
+users go directly to the dashboard. The independent home page has responsive
+light/dark styles, real brand assets, sign-in links and an informational feature
+summary. It is intentionally noindex and marked as under development. It does
+not include inherited prices, legal claims, operator terms, tracking or public
+registration. Shared UI translation keys and WT-specific English entries are
+loaded through the existing package translation mechanism.
+
+This is not a public launch. Keep the staging host access-restricted. Some
+upstream public routes remain reachable by direct URL in the codebase; audit
+and guard the public route surface, review legal documents and pricing, and
+finish document/email/PWA identity before opening customer access. Original
+attribution and AGPL source availability remain intact.

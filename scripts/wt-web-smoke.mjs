@@ -36,7 +36,7 @@ try {
     ]) {
         const context = await browser.newContext({
             viewport: { width, height }, colorScheme,
-            isMobile: width < 700, hasTouch: width < 700, reducedMotion: 'reduce',
+            isMobile: width < 700, hasTouch: width < 700, reducedMotion: 'reduce', serviceWorkers: 'block',
         });
         // Block all browser-side external requests, including accidental tracking.
         await context.route('**/*', route => {
@@ -48,6 +48,15 @@ try {
         });
         const page = await context.newPage();
         try {
+            await visit(page, '/');
+            assert.match(await page.title(), /WT Redovisning/);
+            assert.match(await page.locator('h1').innerText(), /Mer ordning/);
+            await page.locator('.brand img').evaluate(img => img.decode());
+            assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex, nofollow');
+            await assertNoOverflow(page, width);
+            await page.screenshot({ path: `${out}/home-${label}.png`, fullPage: true });
+            await page.locator('main a.button').click();
+            await page.waitForURL(url => url.pathname === '/logga-in');
             await visit(page, '/logga-in');
             const logo = page.locator('picture.wt-logo img');
             await logo.waitFor({ state: 'visible' });

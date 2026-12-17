@@ -59,6 +59,7 @@ jobs:
       OTP_AUTOFILL: 'true'
       PASSKEYS_SKIP_LOCALLY: 'true'
       NONOX_LANDING_PAGE: 'false'
+      WT_PREVIEW_LANDING: 'true'
       NONOX_HOSTED: 'false'
       NONOX_GITHUB_REPOSITORY: tarekkasim/WT-Redovisning
       NONOX_REGISTER_HASH_KEY: disposable-smoke-test-not-for-production
