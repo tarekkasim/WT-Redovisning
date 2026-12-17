@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-17-wt-logotyp",
+      "datum": "2026-12-17T00:02:00+01:00",
+      "rubrik": "Godkänd logotyp för WT Redovisning",
+      "beskrivning": "WT-installationen visar sin egen marinblå vektorlogotyp på inloggningen, en vit variant i menyn och en egen flikikon. Originalets standardvarumärke påverkas inte.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
       "id": "2026-12-17-wt-fargprofil",
       "datum": "2026-12-17T00:01:00+01:00",
       "rubrik": "Egen färgprofil för WT Redovisning",

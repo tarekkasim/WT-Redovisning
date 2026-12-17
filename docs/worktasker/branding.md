@@ -2,7 +2,7 @@
 
 This first slice adds an opt-in instance brand without changing accounting
 behaviour, customer-level branding, original license notices or upstream
-defaults. The provisional blue/yellow text wordmark is not a final logo.
+defaults. The initial text wordmark has been replaced by the approved vector artwork.
 
 For a new isolated WorkTasker test installation, start with the upstream
 .env.example and set the following non-secret values in the private instance
@@ -49,7 +49,7 @@ The AGPL-3.0 license and all copyright and attribution notices remain.
 ## Installation theme (second slice)
 
 The exact `WT_BRAND_NAME="WT Redovisning"` activates the blue palette and
-navy navigation shell with a yellow detail on the provisional wordmark.
+navy navigation shell with the approved single-colour wordmark.
 The sidebar identifies the installation above the company picker. The
 self-contained sign-in layout has matching light/dark colours. The same
 routes, permissions and accounting actions remain; a company/firm accent
@@ -57,13 +57,25 @@ continues to override the default palette. The upstream styling remains
 unchanged when the installation brand is not WT Redovisning.
 
 Design decision: blue is the primary interaction colour; the default shade 500
-has about 4.56:1 contrast on white and 3.19:1 against navy. Yellow is only a
-wordmark accent, never a status indicator. The original paper/ink tokens
+has about 4.56:1 contrast on white and 3.19:1 against navy. Yellow is reserved for intentional design accents, not the approved
+wordmark or a status indicator. The original paper/ink tokens
 remain unchanged for other installations. The initial prototype retains
 the existing navigation structure for usability and compatibility.
 
 Manual acceptance before merge/release: compare sign-in and dashboard
 desktop/mobile in both brands, verify keyboard focus and firm/company
 palette overrides. Browser screenshots and a full accessibility check
-are pending an available web test environment. Favicon, PWA identity,
+are pending an available web test environment. Full PWA identity,
 public landing page and document/email templates remain separate work.
+
+## Approved logo (third slice)
+
+The owner selected the bold geometric wordmark. It is stored as scalable
+SVG paths, with no external font or raster dependency: the navy
+`public/brand/wt-redovisning.svg`, the white variant for the dark sidebar
+and dark sign-in theme, and a compact WT browser icon. These use the
+same traced outlines. The default upstream logo and custom icon overrides
+remain unchanged. The branded installation omits the upstream PWA manifest
+and Apple touch icon until a separate WT PWA package is ready. Public
+marketing remains disabled pending review. Verify both logo variants,
+favicon, and small-screen sizing in the browser before release.

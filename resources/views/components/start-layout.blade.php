@@ -86,7 +86,9 @@
         .brand img { height: 2.25rem; width: auto; display: block; }
         h1 { letter-spacing: -0.02em; }
         .brand span { color: var(--muted); font-size: .95rem; padding-left: .75rem; border-left: 1px solid var(--line); }
-        .brand .wt-mark { color: #fff; background: #163b68; border: 0; border-left: .3rem solid #f4c542; border-radius: .4rem; padding: .5rem .85rem; font-size: 1.15rem; font-weight: 700; }
+        .brand .wt-mark { color: #fff; background: #163b68; border: 0; border-radius: .4rem; padding: .5rem .85rem; font-size: 1.15rem; font-weight: 700; }
+        .brand .wt-logo { display: block; width: min(100%, 21rem); }
+        .brand .wt-logo img { width: 100%; height: auto; }
         .card { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: 2.25rem; }
         h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 .5rem; letter-spacing: -.01em; }
         h2 { font-size: 1.15rem; margin: 0 0 .25rem; }
@@ -140,7 +142,7 @@
 </head>
 <body>
     <div class="shell">
-        <header class="brand">@if(config('app.brand_name', 'NONOX') === 'NONOX')<picture><source srcset="{{ asset('brand/nonox-light.svg') }}" media="(prefers-color-scheme: dark)"><img src="{{ asset('brand/nonox.svg') }}" alt="NONOX"></picture><span>Ekonomisystem</span>@else<span class="wt-mark">{{ config('app.brand_name') }}</span>@endif</header>
+        <header class="brand">@if(config('app.brand_name', 'NONOX') === 'NONOX')<picture><source srcset="{{ asset('brand/nonox-light.svg') }}" media="(prefers-color-scheme: dark)"><img src="{{ asset('brand/nonox.svg') }}" alt="NONOX"></picture><span>Ekonomisystem</span>@elseif(config('app.brand_name') === 'WT Redovisning')<picture class="wt-logo"><source srcset="{{ asset('brand/wt-redovisning-light.svg') }}" media="(prefers-color-scheme: dark)"><img src="{{ asset('brand/wt-redovisning.svg') }}" alt="WT Redovisning"></picture>@else<span class="wt-mark">{{ config('app.brand_name') }}</span>@endif</header>
 
         <main id="main">
             {{ $slot }}

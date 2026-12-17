@@ -12,6 +12,7 @@ it('shows the instance brand in the shared application mark and page titles', fu
     $html = Blade::render('<x-application-mark class="test-brand" />');
 
     expect($html)->toContain('WT Redovisning')
+        ->toContain('brand/wt-redovisning.svg')
         ->toContain('test-brand')
         ->not->toContain('brand/nonox.svg')
         ->and(PageTitle::compose('Bokföring', 'Testbolag'))->toBe('Bokföring – Testbolag – WT Redovisning');
@@ -29,7 +30,11 @@ it('shows the opt-in brand on the actual sign-in page', function () {
 
     $response = $this->get(route('login'))->assertOk()
         ->assertSee('<title>Logga in – WT Redovisning</title>', false)
-        ->assertSee('class="wt-mark">WT Redovisning</span>', false)
+        ->assertSee('brand/wt-redovisning.svg', false)
+        ->assertSee('brand/wt-redovisning-light.svg', false)
+        ->assertSee('brand/wt-redovisning-icon.svg', false)
+        ->assertDontSee('brand/nonox-icon.svg', false)
+        ->assertDontSee('app.webmanifest', false)
         ->assertDontSee('brand/nonox.svg', false);
 
     expect($response->getContent())->toMatch('~<html[^>]+data-wt-brand[^>]*>~');
@@ -42,6 +47,8 @@ it('shows the installation brand above the company selector without hiding the c
     $this->actingAs($user)->get(route('dashboard'))->assertOk()
         ->assertSee('data-wt-brand', false)
         ->assertSee('data-wt-sidebar-brand', false)
+        ->assertSee('brand/wt-redovisning-light.svg', false)
+        ->assertSee('brand/wt-redovisning-icon.svg', false)
         ->assertSee('WT Redovisning')
         ->assertSee($user->currentCompany()->name);
 });
@@ -52,5 +59,23 @@ it('does not apply the WT theme or extra sidebar mark by default', function () {
 
     $this->actingAs($user)->get(route('dashboard'))->assertOk()
         ->assertDontSee('data-wt-brand', false)
-        ->assertDontSee('data-wt-sidebar-brand', false);
+        ->assertDontSee('data-wt-sidebar-brand', false)
+        ->assertSee('brand/nonox-icon.svg', false)
+        ->assertDontSee('brand/wt-redovisning-icon.svg', false);
+});
+
+it('ships the approved wordmark and its light and compact icon variants as vector assets', function () {
+    foreach (['wt-redovisning.svg', 'wt-redovisning-light.svg', 'wt-redovisning-icon.svg'] as $name) {
+        $path = public_path('brand/'.$name);
+        expect(is_file($path))->toBeTrue();
+        $svg = (string) file_get_contents($path);
+        expect($svg)->toContain('<svg')
+            ->toContain('<path')
+            ->not->toContain('<image')
+            ->not->toContain('<script');
+    }
+
+    config(['app.brand_name' => 'WT Redovisning']);
+
+    expect(Blade::render('<x-application-mark :dark="true" />'))->toContain('brand/wt-redovisning-light.svg');
 });
