@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-17-wt-rapportkontext",
+      "datum": "2026-12-17T00:04:00+01:00",
+      "rubrik": "Rapporter håller isär företagens kontoplaner",
+      "beskrivning": "När samma rapporttjänst används för flera företag läses kontoplanen på nytt vid företagsbytet. Testet av SIE-import över två år kontrollerar att både källföretagets och målföretagets saldon bevaras.",
+      "typ": "Rättat",
+      "omrade": "Bokföring"
+    },
+    {
       "id": "2026-12-17-wt-installationsvarumarke",
       "datum": "2026-12-17T00:00:00+01:00",
       "rubrik": "Valbart installationsvarumärke för WT Redovisning",
