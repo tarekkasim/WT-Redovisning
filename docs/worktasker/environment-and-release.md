@@ -94,6 +94,45 @@ agent quickstart. Demo seeding is permitted only on isolated `nonox_demo_*`
 databases. If demo mode is enabled, configure a distinct DB_DEMO_DATABASE per
 instance and keep it separate from its main database.
 
+## First CI run and host checks
+
+The CI workflow runs on pushes and pull requests. After enabling Actions on
+the fork, confirm a new commit produces a run under the repository's Actions
+tab. Check all three jobs: Pint & Larastan, Pest on PostgreSQL, and iXBRL
+validation (Arelle). Record the commit SHA, run URL and conclusion; an absent,
+cancelled or skipped required job is not a successful check. Do not mark the
+first baseline green until the complete run passes.
+
+The upstream performance tests run on `main` only. Before promoting a staging
+release, run the performance group against a disposable test database explicitly
+named `nonox_test_perf`, never the staging or production database.
+
+For a proposed hosting account, from an SSH/CLI session in a checked-out copy
+of the repository (not the existing annual-report web root), collect:
+
+```sh
+php -v
+php -m
+composer --version
+composer check-platform-reqs --lock --no-dev
+node --version
+npm --version
+psql --version
+```
+
+These are inspection commands; they do not create or alter a database. The
+PostgreSQL client version is not evidence of server availability: confirm
+the actual server version, separate clusters, role provisioning permissions,
+network access and backups with the hosting provider. Check PHP's web-server
+runtime separately, since it can differ from CLI PHP. Node and npm may be
+provided by a trusted build runner rather than by the web server. Do not
+publish command output containing credentials or private host details.
+
+Before any installation, also confirm HTTPS, the ability to set a Laravel
+`public/` document root, scheduler operation, runtime write permissions and
+the ability to run application workers when needed. Record hosting checks
+as pending until each capability has been confirmed.
+
 ## Initial milestone and launch gates
 
 - [ ] Verify host compatibility (including PostgreSQL, SSH/CLI and cron).
