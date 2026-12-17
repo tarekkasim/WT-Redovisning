@@ -46,7 +46,9 @@ VPS or managed service before attempting installation.
 
 Provision fully separate databases, users, database-owner roles, storage,
 application keys, OAuth keypairs, sessions, cache, backups and credentials.
-Prefer separate PostgreSQL instances. Restrict the test site to authorised
+Use separate PostgreSQL instances/clusters because the upstream SQL provisions fixed
+role names. Use different credentials, separate Unix runtime, deploy and migration
+users, and restrict network access. Restrict the test site to authorised
 testers and prevent indexing; do not copy production data or keys to test.
 
 ### Instance configuration
@@ -62,8 +64,8 @@ The following are non-secret overrides, not a complete configuration.
 | APP_URL | https://test-redovisning.worktasker.se | https://redovisning.worktasker.se |
 | DB_CONNECTION | pgsql | pgsql |
 | DB_DATABASE | wt_redovisning_stage | wt_redovisning_prod |
-| DB_USERNAME | wt_stage_app | wt_prod_app |
-| DB_MIGRATION_USERNAME | wt_stage_owner | wt_prod_owner |
+| DB_USERNAME | nonox_app | nonox_app |
+| DB_MIGRATION_USERNAME | nonox_owner | nonox_owner |
 | SESSION_SECURE_COOKIE | true | true |
 | OTP_AUTOFILL | false | false |
 | PASSKEYS_SKIP_LOCALLY | false | false |
@@ -80,14 +82,17 @@ external integrations until explicit sandbox or production configuration
 has been reviewed. Do not use any real credentials for test.
 
 Follow the upstream database-role documentation, using a distinct owner for
-migrations and a least-privilege app role. Take and verify an encrypted backup
+migrations and a least-privilege app role. Use the upstream roles SQL as documented;
+keep the migration owner's password out of runtime config (use peer authentication
+via DB_MIGRATION_HOST=/var/run/postgresql where applicable). Take and verify an encrypted backup
 before each production migration. Never run destructive migration commands,
 reset production data, or share databases with automated tests.
 
-Automated tests must run only on disposable `nonox_test_*` databases, separate
+Automated tests must run only on disposable `nonox_test` or `nonox_test_*` databases, separate
 from both live instances, using UTC database sessions as described in the
 agent quickstart. Demo seeding is permitted only on isolated `nonox_demo_*`
-databases.
+databases. If demo mode is enabled, configure a distinct DB_DEMO_DATABASE per
+instance and keep it separate from its main database.
 
 ## Initial milestone and launch gates
 
