@@ -80,7 +80,6 @@ it('ships the approved wordmark and its light and compact icon variants as vecto
     expect(Blade::render('<x-application-mark :dark="true" />'))->toContain('brand/wt-redovisning-light.svg');
 });
 
-
 it('shows only WT preview content and never inherits upstream sales copy', function () {
     config([
         'app.brand_name' => 'WT Redovisning',

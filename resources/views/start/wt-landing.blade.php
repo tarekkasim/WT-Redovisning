@@ -41,6 +41,7 @@
         nav a:hover { text-decoration: underline; }
         .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; padding: 10px 24px; border-radius: 8px; background: #163b68; color: #fff; font-weight: 700; text-decoration: none; }
         .button:hover { background: #214f83; text-decoration: none; }
+        @media (prefers-color-scheme: dark) { .button { border: 1px solid #a9cdf8; } }
         .hero { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, .86fr); gap: clamp(30px, 6vw, 90px); align-items: center; padding-block: clamp(52px, 9vw, 118px); }
         h1 { font-size: clamp(40px, 5.4vw, 76px); line-height: 1.03; letter-spacing: -.05em; margin: 15px 0 24px; text-wrap: balance; }
         .eyebrow { margin: 0; color: var(--navy); font-size: .95rem; font-weight: 700; }
