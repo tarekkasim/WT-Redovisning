@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-17-wt-mejl-faktura",
+      "datum": "2026-12-17T00:05:00+01:00",
+      "rubrik": "WT-profil på mejl och nya fakturor",
+      "beskrivning": "WT-installationens systemmejl använder den egna logotypen och en blå profil. Nya fakturor för företag utan egna färger får en marinblå standardprofil, medan avsändare, företagsprofil och tidigare sparade fakturor bevaras.",
+      "typ": "Förbättrat",
+      "omrade": "Fakturering"
+    },
+    {
       "id": "2026-12-17-wt-startsida",
       "datum": "2026-12-17T00:03:00+01:00",
       "rubrik": "Egen förhandsvisning av WT Redovisning",

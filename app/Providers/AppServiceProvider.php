@@ -119,6 +119,11 @@ class AppServiceProvider extends ServiceProvider
         // Company and person names reach mail texts; escape Markdown so a name cannot become a link.
         Markdown::withSecuredEncoding();
 
+        // The WT installation uses its own mail palette; respect a configured custom theme.
+        if (config('app.brand_name') === 'WT Redovisning' && config('mail.markdown.theme', 'default') === 'default') {
+            config(['mail.markdown.theme' => 'wt']);
+        }
+
         // Private files are encrypted at rest (config/filesystems.php).
         Storage::extend('encrypted', function ($app, array $config): FilesystemAdapter {
             $adapter = new EncryptedAdapter(new LocalFilesystemAdapter((string) $config['root'], PortableVisibilityConverter::fromArray([], Visibility::PRIVATE)), $app['encrypter']);

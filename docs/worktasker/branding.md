@@ -97,3 +97,21 @@ upstream public routes remain reachable by direct URL in the codebase; audit
 and guard the public route surface, review legal documents and pricing, and
 finish document/email/PWA identity before opening customer access. Original
 attribution and AGPL source availability remain intact.
+
+## Email and invoice identity
+
+WT Markdown email uses the approved navy logo rendered to a 600 × 100 PNG
+for email-client compatibility and a separate blue mail theme. The existing
+NONOX default and explicit custom mail themes are preserved. The real sender
+address still comes from private installation mail configuration; do not enable
+external delivery in the test instance. The existing firm-specific mail header
+and invitation logic are unchanged.
+
+New, completely unbranded seller invoice PDFs use navy instead of neutral ink
+on WT installations. A seller's own logo/colours take precedence; the legal
+seller name, payment information, tax amounts and document content are not
+changed. The invoice email identifies the issuing company, not WorkTasker.
+Previously stored issued invoice PDFs are not rewritten; the existing immutable
+PDF mechanism remains untouched. Validate rendered PDF layout and mail delivery
+in the restricted test environment before release. Other report and document
+templates remain a separate audit.

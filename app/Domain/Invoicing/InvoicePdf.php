@@ -56,10 +56,18 @@ final class InvoicePdf
             ->map(fn ($row): array => ['net' => $foreign ? (int) $row->foreign_net_minor : $row->net_ore->ore, 'vat_rate' => $row->vat_rate])
             ->values()->all();
 
+        // The invoice belongs to the seller, never to the software operator. The
+        // new WT default is just a colour choice for completely unbranded sellers.
+        $brand = Brand::for($company);
+        if (config('app.brand_name') === 'WT Redovisning'
+            && $company->brand_color === null && $company->brand_accent_color === null && $company->logo_path === null) {
+            $brand = new Brand('#163B68', '#163B68', null);
+        }
+
         return view('invoicing.pdf', [
             'invoice' => $invoice,
             'company' => $company,
-            'brand' => Brand::for($company),
+            'brand' => $brand,
             'totals' => $invoice->isForeign() ? InvoiceCalculator::totals($rows(true), roundToKronor: false) : InvoiceCalculator::totals($rows(false)),
             'kronor' => $invoice->isForeign() ? InvoiceCalculator::totals($rows(false), roundToKronor: false) : null,
         ])->render();
