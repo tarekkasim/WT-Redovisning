@@ -160,3 +160,14 @@ blindly sync the production branch.
 
 See the existing `AGENTS.md`, `.env.example`, `.github/workflows/ci.yml`,
 `docs/drift/databasroller.md` and `docs/systemdokumentation/README.md`.
+
+## Disposable browser preview
+
+The WT web smoke workflow builds the real app and migrates a fresh runner-local
+PostgreSQL service named `nonox_demo_wt_web`. It seeds only Demo AB, serves
+Laravel on loopback, and checks sign-in and dashboard in Chromium at desktop
+and mobile sizes in light and dark mode. The local-only OTP autofill and
+passkey skip are exclusively for this ephemeral runner, never staging or production.
+Open the GitHub Actions run and download the `wt-web-preview` artifact for
+screenshots. It is not a hosted test URL, uses no Neon or other external
+credentials, and does not deploy. The live staging host remains a separate gate.
