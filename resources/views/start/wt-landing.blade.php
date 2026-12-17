@@ -121,7 +121,7 @@
 </main>
 <footer class="footer">
     <div class="wrap footer-inner">
-        <p>{{ __('En utveckling av det öppna källkodsprojektet NONOX, under AGPL-3.0.') }}</p>
+        <p>WT Redovisning</p>
         <a href="https://github.com/tarekkasim/WT-Redovisning">{{ __('Källkod') }}</a>
     </div>
 </footer>

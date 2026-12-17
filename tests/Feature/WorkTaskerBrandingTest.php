@@ -35,7 +35,10 @@ it('shows the opt-in brand on the actual sign-in page', function () {
         ->assertSee('brand/wt-redovisning-icon.svg', false)
         ->assertDontSee('brand/nonox-icon.svg', false)
         ->assertDontSee('app.webmanifest', false)
-        ->assertDontSee('brand/nonox.svg', false);
+        ->assertDontSee('brand/nonox.svg', false)
+        ->assertDontSee('AGPL-3.0')
+        ->assertSee('Cookies på WT Redovisning')
+        ->assertSee('https://github.com/tarekkasim/WT-Redovisning', false);
 
     expect($response->getContent())->toMatch('~<html[^>]+data-wt-brand[^>]*>~');
 });
@@ -96,6 +99,8 @@ it('shows only WT preview content and never inherits upstream sales copy', funct
         ->assertDontSee('995 kr')
         ->assertDontSee('stafegroup.com')
         ->assertDontSee('nonox.app')
+        ->assertDontSee('NONOX')
+        ->assertDontSee('AGPL-3.0')
         ->assertDontSee('app.webmanifest', false);
 });
 
@@ -122,4 +127,27 @@ it('takes a signed in WT user straight to the dashboard regardless of preview se
     $user = User::factory()->withCompany()->create();
 
     $this->actingAs($user)->get(route('start'))->assertRedirect(route('dashboard'));
+});
+
+it('keeps the original licence footer and cookie heading on non-WT installations', function () {
+    config(['app.brand_name' => 'NONOX']);
+
+    $this->get(route('login'))->assertOk()
+        ->assertSee('AGPL-3.0')
+        ->assertSee('Cookies på NONOX');
+});
+
+it('does not show original operator pages even if the upstream landing flag is enabled', function () {
+    config(['app.brand_name' => 'WT Redovisning', 'app.landing.enabled' => true]);
+
+    foreach (['migrationGuide', 'waitlist', 'register', 'legal.terms', 'legal.privacy', 'legal.selfHosting', 'security', 'security.legacy', 'status', 'changelog', 'roadmap', 'industries'] as $name) {
+        $this->get(route($name))->assertNotFound();
+    }
+
+    $this->get(route('cookies'))->assertOk()
+        ->assertSee('Cookies på WT Redovisning')
+        ->assertDontSee('Cookies på NONOX')
+        ->assertDontSee('AGPL-3.0');
+    $this->get(route('robots'))->assertOk()->assertContent("User-agent: *\nDisallow: /\n");
+    $this->get(route('sitemap'))->assertOk()->assertDontSee('<loc>', false);
 });

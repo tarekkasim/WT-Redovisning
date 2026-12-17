@@ -67,5 +67,7 @@ it('keeps the service worker to an offline page and caches no data', function ()
     expect(public_path('offline.html'))->toBeFile()
         ->and($worker)->toContain("event.request.mode !== 'navigate'")
         ->and($worker)->not->toContain('cache.put')
+        ->and($worker)->toContain('/wt-offline.html')
+        ->and((string) file_get_contents(public_path('wt-offline.html')))->toContain('WT Redovisning')->not->toContain('NONOX')
         ->and((string) file_get_contents(public_path('offline.html')))->toContain('Ingen anslutning');
 });

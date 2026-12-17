@@ -117,3 +117,22 @@ fallback render when stored bytes are unavailable) may use the new default
 colour, without changing their financial content. Validate rendered PDF layout and mail delivery
 in the restricted test environment before release. Other report and document
 templates remain a separate audit.
+
+## Public identity cleanup
+
+The owner confirmed that the long licence and upstream attribution text may be
+removed from the customer-facing WT preview. The repository LICENSE, copyright
+notices and history are untouched; a source link remains in the WT footers.
+Verify the exact deployed corresponding source and applicable permissions before
+a network release. WT cookie UI is branded and the inventory retains actual
+technical storage names. The root service worker uses a WT-specific static
+offline page; a complete WT installable manifest remains separate work.
+
+The original marketing, demo, waitlist, operator terms, public security/status
+and roadmap/changelog pages are blocked for WT (even if the legacy landing
+flag is mistakenly enabled). Robots and sitemap are also restricted.
+Cookie settings remain available. These guards are for the isolated preview,
+not a substitute for approved WT privacy notices, customer agreements, security
+contact, accessibility information and pricing before launch. Developer and
+manual/guide content, specialised app manifests and all remaining templates
+still require a separate audit. No production rollout is authorised here.

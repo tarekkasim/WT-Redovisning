@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Middleware\EndExpiredSessions;
 use App\Http\Middleware\EnforceDimensionScope;
+use App\Http\Middleware\HideUpstreamPublicPagesForWorkTasker;
 use App\Http\Middleware\NotForDemoGuests;
 use App\Http\Middleware\RemembersRecentItems;
 use App\Http\Middleware\RequirePasskey;
@@ -47,6 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
             SigningHostOnly::class,
         ], append: [
             SecurityHeaders::class,
+            HideUpstreamPublicPagesForWorkTasker::class,
             EndExpiredSessions::class,
             // After EndExpiredSessions: a session that has ended needs no passkey step (ADR-029).
             RequirePasskey::class,

@@ -8,7 +8,9 @@
         <ul class="facts">
             <li>Byggt för svenska företag och bokföringslagen.</li>
             <li>All din data kan alltid exporteras, till exempel som SIE-fil.</li>
-            <li>Fri programvara. Du kör det själv och äger allt.</li>
+            @if(config('app.brand_name') !== 'WT Redovisning')
+                <li>Fri programvara. Du kör det själv och äger allt.</li>
+            @endif
         </ul>
     </div>
 </x-start-layout>

@@ -20,7 +20,7 @@
             {{ $slot }}
         </main>
 
-        <p class="pb-6 text-center text-xs tabular-nums text-gray-500">{{ config('app.brand_name', 'NONOX') }} {{ App\Support\Build\BuildInfo::line() }}</p>
+        <p class="pb-6 text-center text-xs tabular-nums text-gray-500">{{ config('app.brand_name', 'NONOX') }} {{ App\Support\Build\BuildInfo::line() }}@if(config('app.brand_name') === 'WT Redovisning') · <a class="underline" href="https://github.com/tarekkasim/WT-Redovisning">{{ __('Källkod') }}</a>@endif</p>
 
         @livewireScripts
         @include('start.partials.cookie-banner')

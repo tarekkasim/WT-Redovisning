@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-17-wt-publik-identitet",
+      "datum": "2026-12-17T00:06:00+01:00",
+      "rubrik": "Egen kundvänd identitet i WT-förhandsvisningen",
+      "beskrivning": "WT får egna sidfötter, cookie-information och offline-sida. Ogranskade publika sidor från originalet spärras i WT-förhandsvisningen och sökmotorindexering förblir avstängd.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
       "id": "2026-12-17-wt-mejl-faktura",
       "datum": "2026-12-17T00:05:00+01:00",
       "rubrik": "WT-profil på mejl och nya fakturor",

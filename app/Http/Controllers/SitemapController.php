@@ -21,7 +21,7 @@ class SitemapController
 {
     public function sitemap(): Response
     {
-        $urls = config('app.landing.enabled')
+        $urls = config('app.landing.enabled') && config('app.brand_name') !== 'WT Redovisning'
             ? [url('/'), route('waitlist'), route('migrationGuide'), route('security'), ...(SecurityPolicy::published() ? [route('security.policy')] : []), route('status'), route('changelog'), route('roadmap'), route('legal.selfHosting'), route('legal.accessibility'), route('industries'), ...array_map(fn (string $slug): string => route('industry', $slug), Industries::slugs()), ...array_map(fn (string $slug): string => route('alternative', $slug), Comparison::others()), ...DeveloperPortal::pages(), ...array_map(fn (string $page): string => DeveloperPortal::localized($page, 'en'), DeveloperPortal::pages()), ...Manual::pages(), ...Guide::pages()]
             : [];
 
@@ -36,7 +36,7 @@ class SitemapController
 
     public function robots(): Response
     {
-        $body = config('app.landing.enabled')
+        $body = config('app.landing.enabled') && config('app.brand_name') !== 'WT Redovisning'
             ? "User-agent: *\nDisallow: /livewire/\nDisallow: /api/\nDisallow: /signera/\nDisallow: /kundportal\nAllow: /\n\nSitemap: ".url('/sitemap.xml')."\n"
             : "User-agent: *\nDisallow: /\n";
 

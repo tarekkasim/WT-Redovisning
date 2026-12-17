@@ -148,7 +148,7 @@
             {{ $slot }}
         </main>
 
-        <footer>Fri programvara under AGPL-3.0. Din data stannar hos dig.<br><span style="font-variant-numeric:tabular-nums">{{ config('app.brand_name', 'NONOX') }} {{ App\Support\Build\BuildInfo::line() }}</span></footer>
+        <footer>@if(config('app.brand_name') !== 'WT Redovisning')Fri programvara under AGPL-3.0. Din data stannar hos dig.<br>@endif<span style="font-variant-numeric:tabular-nums">{{ config('app.brand_name', 'NONOX') }} {{ App\Support\Build\BuildInfo::line() }}</span>@if(config('app.brand_name') === 'WT Redovisning') · <a class="link" href="https://github.com/tarekkasim/WT-Redovisning">{{ __('Källkod') }}</a>@endif</footer>
     </div>
 
     <x-ui.toaster />

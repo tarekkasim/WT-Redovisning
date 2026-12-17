@@ -7,6 +7,6 @@ tameZoomWhenInstalled();
 // kiosk and the workshop terminal register their own workers for their narrower scopes.
 if ('serviceWorker' in navigator && window.isSecureContext && !location.pathname.startsWith('/personalliggare/kiosk') && !location.pathname.startsWith('/verkstad/terminal')) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+        navigator.serviceWorker.register(document.documentElement.hasAttribute('data-wt-brand') ? '/sw.js?brand=wt' : '/sw.js', { scope: '/' }).catch(() => {});
     });
 }
