@@ -110,6 +110,7 @@ final class AnnualReportDocument
                 'equityChanges' => $accounts->equityChanges(),
                 'disposition' => ['free' => $free, 'dividend' => $dividend, 'carried' => $free - $dividend],
                 'fixedAssets' => $accounts->fixedAssetNotes(),
+                'unmappedAssetAccounts' => $accounts->activeAccountsInRanges(K2Schedule::IXBRL_UNSUPPORTED_ASSET_RANGES),
                 'certificate' => self::certificate($company, $fiscalYear, $report, $free),
                 'pledged' => self::pledged($report),
                 'contingent' => $report->contingent_liabilities_ore,

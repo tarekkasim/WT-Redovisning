@@ -1,0 +1,120 @@
+name: WT closing acceptance
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/wt-closing-smoke.yml'
+      - 'app/**'
+      - 'config/**'
+      - 'database/**'
+      - 'resources/**'
+      - 'routes/**'
+      - 'tests/**'
+      - 'composer.lock'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    name: Isolated two-year closing and annual report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nonox_test_wt_closing
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: nonox_test_wt_closing
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      MAIL_MAILER: array
+      QUEUE_CONNECTION: sync
+      NONOX_BANKING_DRIVER: ''
+      SKATTEVERKET_ENVIRONMENT: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, intl, bcmath
+          coverage: none
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci && npm run build
+      - name: Initialise an empty runner-local PostgreSQL database
+        run: |
+          test "$DB_HOST" = 127.0.0.1
+          test "$DB_PORT" = 5432
+          test "$DB_DATABASE" = nonox_test_wt_closing
+          test -z "${DB_URL:-}${DB_MIGRATION_URL:-}${DB_MIGRATION_HOST:-}${DB_MIGRATION_PORT:-}${DB_MIGRATION_USERNAME:-}"
+          cp .env.example .env
+          php artisan key:generate
+          DB_DATABASE=nonox_test_wt_closing php artisan migrate --force
+      - name: Check formatting of acceptance test
+        run: vendor/bin/pint --test tests/Feature/Closing/WorkTaskerClosingAcceptanceTest.php
+      - name: Integrated two-year closing acceptance
+        run: PGTZ=UTC DB_DATABASE=nonox_test_wt_closing vendor/bin/pest tests/Feature/Closing/WorkTaskerClosingAcceptanceTest.php
+      - name: Focused closing, annual report and tax regression tests
+        run: |
+          PGTZ=UTC DB_DATABASE=nonox_test_wt_closing vendor/bin/pest \
+            tests/Feature/Assets/FixedAssetsTest.php \
+            tests/Feature/Accruals/AccrualsTest.php \
+            tests/Feature/Closing/YearEndClosingTest.php \
+            tests/Feature/Closing/UnpaidInvoicesTest.php \
+            tests/Feature/Closing/TaxProposalTest.php \
+            tests/Feature/AnnualReport/AnnualReportTest.php \
+            tests/Feature/AnnualReport/AnnualReportGoldenTest.php \
+            tests/Feature/AnnualReport/AnnualReportRoundingTest.php \
+            tests/Feature/AnnualReport/AdoptionCertificateTest.php \
+            tests/Feature/AnnualReport/K3/K3AnnualReportDocumentTest.php \
+            tests/Feature/AnnualReport/K3GuardTest.php \
+            tests/Feature/IncomeTax/IncomeTaxReturnTest.php \
+            tests/Feature/IncomeTax/Ink4Test.php \
+            tests/Feature/IncomeTax/NeTest.php \
+            tests/Feature/LegalAudit/Bokslut/BokslutFindingsTest.php \
+            tests/Feature/LegalAudit/Bokslut/K2FullYearTest.php
+      - name: Cache pinned XBRL taxonomy
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/nonox-xbrl-taxonomy
+          key: xbrl-taxonomy-${{ hashFiles('scripts/fetch-xbrl-taxonomy.sh') }}
+      - name: Fetch pinned XBRL taxonomy
+        id: taxonomy
+        run: echo "dir=$(scripts/fetch-xbrl-taxonomy.sh)" >> "$GITHUB_OUTPUT"
+      - name: K2 iXBRL export regression and taxonomy checks
+        env:
+          BOLAGSVERKET_TAXONOMY_DIR: ${{ steps.taxonomy.outputs.dir }}
+          WT_K2_IXBRL_FIXTURE_DIR: ${{ runner.temp }}
+        run: PGTZ=UTC DB_DATABASE=nonox_test_wt_closing vendor/bin/pest tests/Feature/AnnualReport/IxbrlAnnualReportTest.php
+      - name: Validate generated mixed-asset iXBRL against pinned taxonomy
+        env:
+          ARELLE_LOG_DIR: ${{ runner.temp }}/wt-arelle-logs
+        run: |
+          python3 -m venv "$RUNNER_TEMP/arelle"
+          "$RUNNER_TEMP/arelle/bin/pip" install --quiet arelle-release==2.47.4
+          export PATH="$RUNNER_TEMP/arelle/bin:$PATH"
+          test -s "$RUNNER_TEMP/wt-k2-tangible.xhtml"
+          scripts/validate-ixbrl-arelle.sh "$(dirname "${{ steps.taxonomy.outputs.dir }}")/package.zip" "$RUNNER_TEMP/wt-k2-tangible.xhtml"

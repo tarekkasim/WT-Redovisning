@@ -101,7 +101,7 @@
         </div>
     </x-ui.card>
 
-    <x-ui.card>
+    <x-ui.card data-wt-report-card>
         <div class="mb-4">
             <div class="flex flex-wrap items-baseline justify-between gap-x-4">
                 <h2 class="text-lg font-semibold text-gray-900">{{ $kontoanalys ? __('Kontoanalys för konto :number', ['number' => $filters->account]) : $tabs[$filters->report] }}</h2>
@@ -301,7 +301,7 @@
                 @endforelse
             @else
                 @forelse($data as $voucher)
-                    <section class="mb-6" wire:key="voucher-{{ $voucher->id }}">
+                    <section class="mb-6" wire:key="voucher-{{ $voucher->id }}" data-wt-print-voucher>
                         <h3 class="flex flex-wrap items-baseline gap-x-3 font-semibold text-gray-900">
                             <a href="{{ route('accounting.vouchers.show', $voucher) }}" class="text-accent-600 hover:text-accent-700 print:text-gray-900">{{ $voucher->reference() }}</a>
                             <span class="tabular-nums text-gray-600">{{ $voucher->voucher_date->toDateString() }}</span>
@@ -316,15 +316,15 @@
                         @php($voucherCostCenters = $listCostCenters || $voucher->rows->contains(fn ($row) => $row->cost_center_id !== null))
                         @php($voucherProjects = $listProjects || $voucher->rows->contains(fn ($row) => $row->project_id !== null))
                         <table class="mt-1 w-full text-sm">
-                            <thead class="sr-only">
+                            <thead @class(['sr-only' => config('app.brand_name') !== 'WT Redovisning', 'text-left text-gray-500' => config('app.brand_name') === 'WT Redovisning'])>
                                 <tr>
-                                    <th scope="col">{{ __('Konto') }}</th>
-                                    @if($voucherCostCenters)<th scope="col">{{ __('Kostnadsställe') }}</th>@endif
-                                    @if($voucherProjects)<th scope="col">{{ __('Projekt') }}</th>@endif
-                                    <th scope="col">{{ __('Radtext') }}</th>
-                                    <th scope="col">{{ __('Debet') }}</th>
-                                    <th scope="col">{{ __('Kredit') }}</th>
-                                    <th scope="col">{{ __('Kontosaldo') }}</th>
+                                    <th scope="col" class="{{ $th }}">{{ __('Konto') }}</th>
+                                    @if($voucherCostCenters)<th scope="col" class="{{ $th }}">{{ __('Kostnadsställe') }}</th>@endif
+                                    @if($voucherProjects)<th scope="col" class="{{ $th }}">{{ __('Projekt') }}</th>@endif
+                                    <th scope="col" class="{{ $th }}">{{ __('Radtext') }}</th>
+                                    <th scope="col" class="{{ $th }} text-right">{{ __('Debet') }}</th>
+                                    <th scope="col" class="{{ $th }} text-right">{{ __('Kredit') }}</th>
+                                    <th scope="col" class="py-2 text-right font-medium">{{ __('Kontosaldo') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-100">

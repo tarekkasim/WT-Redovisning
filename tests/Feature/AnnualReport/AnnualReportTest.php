@@ -74,7 +74,7 @@ it('balances the balance sheet before and after the result is booked', function 
 it('notes the fixed assets with acquisition values and depreciation', function () {
     [$note] = AnnualAccounts::for($this->year)->fixedAssetNotes();
 
-    expect($note['label'])->toBe('Maskiner och inventarier')
+    expect($note['label'])->toBe('Inventarier, verktyg och installationer')
         ->and($note['acquisition'])->toBe(['opening' => 0, 'additions' => 3_600_000, 'disposals' => 0, 'closing' => 3_600_000])
         ->and($note['depreciation']['charge'])->toBe(300_000)
         ->and($note['book_value'])->toBe(3_300_000);
@@ -91,7 +91,7 @@ it('saves the texts and renders the report as a page and a PDF', function () {
         ->assertSee('Företaget driver ett kafé i Uppsala.')
         ->assertSee('Utdelas till aktieägarna')
         ->assertSee('Anna Andersson')
-        ->assertSee('Maskiner och inventarier');
+        ->assertSee('Inventarier, verktyg och installationer');
 
     $pdf = $this->get(route('accounting.annualReport.pdf', $this->year));
 

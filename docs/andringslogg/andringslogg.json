@@ -32,6 +32,30 @@
   ],
   "poster": [
     {
+      "id": "2026-12-18-wt-agi-avrundning",
+      "datum": "2026-12-18T21:00:00+01:00",
+      "rubrik": "Arbetsgivardeklarationens avrundning",
+      "beskrivning": "Avgifterna i arbetsgivardeklarationen räknas från deklarerade heltalsunderlag per avgiftssats. Avstämningen visar deklarerade belopp separat från lönebesked och bokföring, som inte ändras.",
+      "typ": "Rättat",
+      "omrade": "Lön"
+    },
+    {
+      "id": "2026-12-18-wt-kunddokument",
+      "datum": "2026-12-18T16:30:00+01:00",
+      "rubrik": "Enhetlig profil för kunddokument",
+      "beskrivning": "Nya offerter och orderbekräftelser får samma marinblå standardprofil som fakturor i WT, medan fakturamejl, offertmejl, ordermejl och påminnelser visar avsändarens identitet. Företagets egna färger och sparade fakturor bevaras.",
+      "typ": "Förbättrat",
+      "omrade": "Fakturering"
+    },
+    {
+      "id": "2026-12-18-wt-rena-rapportutskrifter",
+      "datum": "2026-12-18T14:00:00+01:00",
+      "rubrik": "Renare rapportutskrifter för WT",
+      "beskrivning": "Bokförings- och momsrapporter skrivs ut som dokument utan appens navigering, gamla hjälptips eller sidfot. Verifikationslistan får tydliga kolumnrubriker och bokföringsbeloppen är oförändrade.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
       "id": "2026-12-18-wt-hjalp-utskrifter",
       "datum": "2026-12-18T08:30:00+01:00",
       "rubrik": "Sidnära hjälp och enhetliga rapportutskrifter",
@@ -62,6 +86,14 @@
       "beskrivning": "WT-installationens systemmejl använder den egna logotypen och en blå profil. Nya fakturor för företag utan egna färger får en marinblå standardprofil, medan avsändare, företagsprofil och tidigare sparade fakturor bevaras.",
       "typ": "Förbättrat",
       "omrade": "Fakturering"
+    },
+    {
+      "id": "2026-12-17-wt-rapportkontext",
+      "datum": "2026-12-17T00:04:00+01:00",
+      "rubrik": "Rapporter håller isär företagens kontoplaner",
+      "beskrivning": "När samma rapporttjänst används för flera företag läses kontoplanen på nytt vid företagsbytet. Testet av SIE-import över två år kontrollerar att både källföretagets och målföretagets saldon bevaras.",
+      "typ": "Rättat",
+      "omrade": "Bokföring"
     },
     {
       "id": "2026-12-17-wt-startsida",

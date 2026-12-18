@@ -243,7 +243,8 @@ it('builds the K2 income statement and balance sheet that tie to the ledger (ÅR
     expect($sheet['assets'])->toBe(64_243_300)
         ->and($sheet['equity_liabilities'])->toBe(64_243_300)
         ->and($sheet['equity'])->toBe(46_161_500)
-        ->and(audBsLine($sections['fixed']['lines'], 'machinery'))->toBe(2_400_000)
+        // The legacy 1250/1259 computer accounts remain in the unclassified PDF line.
+        ->and(audBsLine($sections['fixed']['lines'], 'machinery_unclassified'))->toBe(2_400_000)
         ->and(audBsLine($sections['current']['lines'], 'prepaid'))->toBe(4_500_000)
         ->and(audBsLine($sections['current']['lines'], 'cash'))->toBe(57_343_300)
         ->and(audBsLine($sections['restricted']['lines'], 'share_capital'))->toBe(2_500_000)

@@ -1,0 +1,96 @@
+name: WT document smoke
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/wt-document-smoke.yml'
+      - 'scripts/wt-document-*'
+      - 'app/**'
+      - 'resources/views/invoicing/**'
+      - 'resources/views/mail/**'
+      - 'config/**'
+      - 'database/**'
+      - 'composer.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Isolated WT document preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nonox_demo_wt_documents
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: local
+      APP_NAME: WT Redovisning
+      WT_BRAND_NAME: WT Redovisning
+      APP_URL: http://127.0.0.1:8124
+      APP_DEBUG: 'false'
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: nonox_demo_wt_documents
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: log
+      ADMIN_EMAIL: demo@example.com
+      NONOX_HOSTED: 'false'
+      NONOX_REGISTER_HASH_KEY: disposable-smoke-test-not-for-production
+      SKATTEVERKET_ENVIRONMENT: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, intl, bcmath
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Check document fixture formatting
+        run: vendor/bin/pint --test -v scripts/wt-document-fixture.php
+      - name: Initialise an empty runner-local database
+        run: |
+          test "$DB_HOST" = 127.0.0.1
+          test "$DB_DATABASE" = nonox_demo_wt_documents
+          test -z "${DB_URL:-}"
+          test -z "${DB_MIGRATION_URL:-}${DB_MIGRATION_HOST:-}${DB_MIGRATION_PORT:-}${DB_MIGRATION_USERNAME:-}"
+          cp .env.example .env
+          DB_DATABASE=nonox_demo_wt_documents php artisan key:generate
+          DB_DATABASE=nonox_demo_wt_documents php artisan migrate --force
+          DB_DATABASE=nonox_demo_wt_documents php artisan db:seed --class=DemoCompanySeeder --force
+      - name: Generate and verify synthetic documents
+        run: |
+          php scripts/wt-document-fixture.php
+          command -v pdftotext || (sudo apt-get update && sudo apt-get install -y poppler-utils)
+          python3 scripts/wt-document-verify.py
+      - name: Upload synthetic PDFs and mail previews
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wt-documents-preview
+          path: |
+            wt-documents-preview/*.pdf
+            wt-documents-preview/*.html
+            wt-documents-preview/manifest.json
+          if-no-files-found: warn
+          retention-days: 7

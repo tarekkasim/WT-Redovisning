@@ -75,8 +75,13 @@ final class K2Schedule
     public const array BALANCE = [
         ['key' => 'intangible', 'label' => 'Immateriella anläggningstillgångar', 'section' => 'fixed', 'ranges' => [[1000, 1099]]],
         ['key' => 'buildings', 'label' => 'Byggnader och mark', 'section' => 'fixed', 'ranges' => [[1100, 1119], [1130, 1179], [1190, 1199]]],
-        ['key' => 'machinery', 'label' => 'Maskiner och inventarier', 'section' => 'fixed', 'ranges' => [[1200, 1279], [1290, 1299]]],
+        // BAS 2026 v2: 121x and 122x have distinct meanings; 123x–126x were reassigned
+        // from legacy groups. Keep uncertain legacy/free accounts visible and do not tag them.
+        ['key' => 'machinery', 'label' => 'Maskiner och andra tekniska anläggningar', 'section' => 'fixed', 'ranges' => [[1210, 1219]]],
+        ['key' => 'equipment', 'label' => 'Inventarier, verktyg och installationer', 'section' => 'fixed', 'ranges' => [[1220, 1229]]],
+        ['key' => 'machinery_unclassified', 'label' => 'Maskiner och inventarier', 'section' => 'fixed', 'ranges' => [[1200, 1209], [1230, 1279]]],
         ['key' => 'improvements', 'label' => 'Förbättringsutgifter på annans fastighet', 'section' => 'fixed', 'ranges' => [[1120, 1129]]],
+        ['key' => 'other_tangible', 'label' => 'Övriga materiella anläggningstillgångar', 'section' => 'fixed', 'ranges' => [[1290, 1299]]],
         ['key' => 'construction_in_progress', 'label' => 'Pågående nyanläggningar och förskott avseende materiella anläggningstillgångar', 'section' => 'fixed', 'ranges' => [[1180, 1189], [1280, 1289]]],
         ['key' => 'financial_fixed', 'label' => 'Finansiella anläggningstillgångar', 'section' => 'fixed', 'ranges' => [[1300, 1399]]],
         ['key' => 'inventory', 'label' => 'Varulager m.m.', 'section' => 'current', 'ranges' => [[1400, 1499]]],
@@ -107,8 +112,12 @@ final class K2Schedule
         ['key' => 'accrued', 'label' => 'Upplupna kostnader och förutbetalda intäkter', 'section' => 'short_term', 'ranges' => [[2900, 2999]]],
     ];
 
+    // The existing note generator cannot distinguish impairment, or classify legacy/free
+    // account groups. Refuse even a net-zero balance if there was activity in either year.
+    public const array IXBRL_UNSUPPORTED_ASSET_RANGES = [[1200, 1209], [1218, 1218], [1228, 1228], [1230, 1279], [1298, 1298]];
+
     /** The balance sheet lines with fixed assets that get a note (ÅRL 5 kap. 8 §). */
-    public const array FIXED_ASSET_LINES = ['intangible', 'buildings', 'machinery', 'improvements', 'construction_in_progress'];
+    public const array FIXED_ASSET_LINES = ['intangible', 'buildings', 'machinery', 'equipment', 'machinery_unclassified', 'improvements', 'other_tangible', 'construction_in_progress'];
 
     /** Headings of the balance sheet sections, in order. */
     public const array SECTIONS = [
