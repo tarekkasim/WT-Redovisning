@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { execFileSync } from 'node:child_process';
 
 const base = 'http://127.0.0.1:8123';
 assert.equal(process.env.APP_ENV, 'local');
@@ -133,6 +134,102 @@ async function reports(page, label, width) {
     console.log('PASS: ' + label + ' reports and VAT' + (label === 'desktop-light' ? ' + CSV + PDF' : ''));
 }
 
+async function longReports(page) {
+    // All four short preview variants have completed. Append balanced sales to
+    // the same runner-only ledger via the guarded fixture script.
+    execFileSync('php', ['scripts/wt-report-fixture.php', '--long'], { stdio: 'inherit' });
+    const extra = Array.from({ length: 60 }, (_, i) => 'WT-LANG-' + String(i + 1).padStart(3, '0'));
+    const marks = ['WT rapporttest försäljning', 'WT rapporttest inköp', ...extra];
+    const query = '/rapporter?ar=' + fixture.yearId + '&rapport=';
+    await visit(page, query + 'saldobalans');
+    await assertRowLast(page, /^1930\b/, '8 500,00');
+    await csv(page, 'lang-saldobalans', [/^1930;.*;0,00;8750,00;250,00;8500,00$/]);
+    await visit(page, query + 'resultat');
+    await assertRowLast(page, /^Beräknat resultat$/, '6 800,00');
+    await visit(page, query + 'balans');
+    await assertRowLast(page, /^Summa tillgångar$/, '8 500,00');
+    await assertRowLast(page, /^Summa eget kapital och skulder$/, '8 500,00');
+    await visit(page, '/moms?ar=' + fixture.yearId + '&period=' + fixture.vatPeriod);
+    for (const [box, amount] of [['05', '7 000'], ['10', '1 750'], ['48', '50'], ['49', '1 700']]) {
+        await assertRowLast(page, new RegExp('^' + box + '$'), amount);
+    }
+
+    for (const [name, params] of [['lang-huvudbok', 'huvudbok&konto=1930'], ['lang-verifikationer', 'verifikationer']]) {
+        await visit(page, query + params);
+        const pdfPath = out + '/' + name + '.pdf';
+        await page.emulateMedia({ media: 'print', colorScheme: 'light' });
+        try {
+            await page.locator('[data-wt-report-print-mark] img').evaluate(img => img.decode());
+            assert.equal(await page.locator('[data-sticky-bar]:visible').count(), 0);
+            const pdf = await page.pdf({ path: pdfPath, format: 'A4', printBackground: true });
+            const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length;
+            assert.ok(pages > 1, 'Expected a multipage report: ' + name);
+            const printed = execFileSync('pdftotext', ['-layout', pdfPath, '-'], { encoding: 'utf8' });
+            const pageText = printed.split('\f');
+            if (pageText.at(-1)?.trim() === '') pageText.pop();
+            assert.equal(pageText.length, pages);
+            for (const [i, body] of pageText.entries()) {
+                assert.ok(body.trim(), name + ' blank page ' + (i + 1));
+                assert.doesNotMatch(body, /NONOX|Företagsguiden|Hoppa till innehållet/);
+            }
+            const joined = normalise(printed);
+            for (const mark of marks) {
+                assert.equal(joined.split(mark).length - 1, 1, name + ' must print ' + mark + ' exactly once');
+            }
+            if (name === 'lang-huvudbok') {
+                assert.match(joined, /Utgående saldo\s+8 500,00/);
+                for (const body of pageText) assert.match(body, /Debet\s+Kredit\s+Saldo/);
+            } else {
+                // All 62 vouchers and their visible column labels survive printing.
+                assert.ok((joined.match(/Debet\s+Kredit\s+Kontosaldo/g) || []).length >= 62);
+                for (const mark of extra) {
+                    const section = joined.split(mark)[1].split(/WT-LANG-\d{3}|WT rapporttest/)[0];
+                    for (const pattern of [/1930\b/, /3001\b/, /2611\b/, /125,00/, /100,00/, /25,00/]) {
+                        assert.match(section, pattern, 'Missing posting row for ' + mark);
+                    }
+                }
+            }
+            console.log('PASS: ' + name + ' (' + pages + ' pages, all 62 voucher descriptions once)');
+        } finally {
+            await page.emulateMedia({ media: 'screen' });
+        }
+    }
+
+    // Download the actual SIE4 file and analyse it through the real upload UI.
+    // Uploading into the same populated ledger is deliberately NOT confirmed.
+    await visit(page, '/rakenskapsar');
+    const href = await page.locator('a[href$="/rakenskapsar/' + fixture.yearId + '/sie-fil"]').getAttribute('href');
+    const url = new URL(href, base);
+    assert.equal(url.origin, base);
+    const response = await page.request.get(url.href, { maxRedirects: 0 });
+    assert.equal(response.status(), 200);
+    assert.match(response.headers()['content-type'], /text\/plain; charset=IBM437/i);
+    assert.match(response.headers()['content-disposition'], /attachment;.*SIE4_/i);
+    const bytes = await response.body();
+    const raw = bytes.toString('latin1');
+    assert.match(raw, /^#FLAGGA 0\r\n#KSUMMA\r\n/);
+    assert.equal((raw.match(/^#VER\s/gm) || []).length, 62);
+    writeFileSync(out + '/lang-export.se', bytes);
+
+    await visit(page, '/importera-sie');
+    await page.locator('input[type=file][name=file]').setInputFiles({
+        name: 'wt-syntetiskt-exporttest.se', mimeType: 'text/plain', buffer: bytes,
+    });
+    await page.getByRole('button', { name: 'Granska filen' }).click();
+    await page.waitForURL(url => /^\/importera-sie\/\d+$/.test(url.pathname));
+    const review = normalise(await page.locator('main').innerText());
+    assert.match(review, /62 verifikationer med 186 rader/);
+    assert.match(review, /Stämmer, filen är oförändrad/);
+    assert.match(review, /Räkenskapsåret har redan 62 bokförda verifikationer här/);
+    await page.screenshot({ path: out + '/sie-granskning.png', fullPage: true });
+    await visit(page, query + 'saldobalans');
+    await assertRowLast(page, /^1930\b/, '8 500,00');
+    await csv(page, 'lang-saldobalans-efter-granskning', [/^1930;.*;0,00;8750,00;250,00;8500,00$/]);
+    assert.deepEqual(readFileSync(out + '/lang-saldobalans.csv'), readFileSync(out + '/lang-saldobalans-efter-granskning.csv'));
+    console.log('PASS: SIE4 exported 62 vouchers, checksum valid, existing-ledger warning shown, analysis did not change trial balance');
+}
+
+
 let authenticatedState;
 try {
     for (const [label, width, height, colorScheme] of [
@@ -210,6 +307,13 @@ try {
         } finally {
             await context.close();
         }
+    }
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, storageState: authenticatedState, serviceWorkers: 'block' });
+    try {
+        await context.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
+        await longReports(await context.newPage());
+    } finally {
+        await context.close();
     }
 } finally {
     await browser.close();

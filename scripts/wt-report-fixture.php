@@ -44,9 +44,10 @@ if ($company === null || $company->org_number !== DemoCompanySeeder::DEMO_ORG_NU
     throw new RuntimeException('Unexpected company; refusing to seed.');
 }
 
-$fixture = CurrentCompany::run($company, function () use ($user, $company): array {
-    if (Voucher::query()->exists()) {
-        throw new RuntimeException('Expected an empty demo ledger.');
+$long = ($argv[1] ?? '') === '--long';
+$fixture = CurrentCompany::run($company, function () use ($user, $company, $long): array {
+    if (Voucher::query()->count() !== ($long ? 2 : 0)) {
+        throw new RuntimeException('Unexpected demo ledger size.');
     }
 
     $year = FiscalYear::query()->sole();
@@ -54,11 +55,14 @@ $fixture = CurrentCompany::run($company, function () use ($user, $company): arra
 
     // Two manual postings via the same validated actions as the user interface.
     // Sale: 1 000 + 250 VAT. Purchase: 200 + 50 VAT.
-    DB::transaction(function () use ($user, $company, $date): void {
-        foreach ([
-            ['WT rapporttest försäljning', [1930 => 125_000, 3001 => -100_000, 2611 => -25_000]],
-            ['WT rapporttest inköp', [5460 => 20_000, 2641 => 5_000, 1930 => -25_000]],
-        ] as [$description, $rows]) {
+    $postings = $long ? array_map(fn (int $number): array => [
+        sprintf('WT-LANG-%03d', $number), [1930 => 12_500, 3001 => -10_000, 2611 => -2_500],
+    ], range(1, 60)) : [
+        ['WT rapporttest försäljning', [1930 => 125_000, 3001 => -100_000, 2611 => -25_000]],
+        ['WT rapporttest inköp', [5460 => 20_000, 2641 => 5_000, 1930 => -25_000]],
+    ];
+    DB::transaction(function () use ($user, $company, $date, $postings): void {
+        foreach ($postings as [$description, $rows]) {
             $draft = app(SaveDraftVoucher::class)($user, $company, [
                 'voucher_date' => $date,
                 'description' => $description,
@@ -72,6 +76,10 @@ $fixture = CurrentCompany::run($company, function () use ($user, $company): arra
             app(PostVoucher::class)($user, $draft);
         }
     });
+
+    if ($long && Voucher::query()->count() !== 62) {
+        throw new RuntimeException('Expected 62 posted demo vouchers.');
+    }
 
     return [
         'yearId' => $year->id,

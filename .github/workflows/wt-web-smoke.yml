@@ -82,6 +82,9 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.58.2
           npx playwright install --with-deps chromium
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+          fi
       - name: Initialise an empty runner-local database
         run: |
           test "$DB_HOST" = 127.0.0.1
@@ -116,5 +119,6 @@ jobs:
             wt-web-preview/*.png
             wt-web-preview/*.pdf
             wt-web-preview/*.csv
+            wt-web-preview/*.se
           if-no-files-found: warn
           retention-days: 7
