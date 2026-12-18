@@ -154,7 +154,7 @@ final class AgiDeclaration
      * from an already rounded contribution amount.
      *
      * @param  Collection<int, Payslip>  $payslips
-     * @return array<int, int>  rate in basis points => declared basis in kronor
+     * @return array<int, int> rate in basis points => declared basis in kronor
      */
     private static function rateBases(AgiIndividual $individual, Collection $payslips): array
     {
