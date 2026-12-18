@@ -181,3 +181,7 @@ not re-rendered or rewritten. Quotes, orders, payslips, price agreements and
 customer statements retain the issuing company's brand; do not alter signed
 PDF evidence, statutory annual reports or previously issued documents. A
 visual print/PDF check in the isolated web environment remains required.
+
+## Customer documents and reminder acceptance
+
+Invoices, credit invoices, quotes, order confirmations and their mail previews use the same WT navy fallback only when the seller has no configured colours or logo. The seller remains the sender; no operator logo is injected. Existing stored invoice PDFs are not regenerated. The runner-local `WT document smoke` workflow creates synthetic documents, verifies amounts, references, long invoice pagination and stored PDF integrity, and uploads previews for visual review. Mail is faked; this does not verify external delivery. Other currencies, tax edge cases and other document families require their own release checks.

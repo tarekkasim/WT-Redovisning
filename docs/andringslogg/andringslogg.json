@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-18-wt-kunddokument",
+      "datum": "2026-12-18T16:30:00+01:00",
+      "rubrik": "Enhetlig profil för kunddokument",
+      "beskrivning": "Nya offerter och orderbekräftelser får samma marinblå standardprofil som fakturor i WT, medan fakturamejl, offertmejl, ordermejl och påminnelser visar avsändarens identitet. Företagets egna färger och sparade fakturor bevaras.",
+      "typ": "Förbättrat",
+      "omrade": "Fakturering"
+    },
+    {
       "id": "2026-12-18-wt-hjalp-utskrifter",
       "datum": "2026-12-18T08:30:00+01:00",
       "rubrik": "Sidnära hjälp och enhetliga rapportutskrifter",
