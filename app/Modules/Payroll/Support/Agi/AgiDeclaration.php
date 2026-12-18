@@ -230,6 +230,10 @@ final class AgiDeclaration
             return [$rates[0] => $basis];
         }
 
+        if (! isset($rates[1])) {
+            throw self::invalidRates();
+        }
+
         // The reduction cap belongs to the individual and payment month, not
         // each payslip. The displayed individual has already combined all runs.
         $reduced = min($basis, $classification['cap']);
