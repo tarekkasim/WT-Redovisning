@@ -200,7 +200,22 @@ final class Manual
     public static function helpUrl(?string $routeName, ?string $section = null): ?string
     {
         if (config('app.brand_name') === 'WT Redovisning') {
-            return route('wt.help');
+            $name = $routeName ?? '';
+            $topic = match (true) {
+                $section === 'personal' => 'min-sida',
+                str_starts_with($name, 'accounting.sieImports'), $name === 'accounting.fiscalYears.sie' => 'sie',
+                str_starts_with($name, 'accounting.reports'), str_starts_with($name, 'accounting.budgets'), str_starts_with($name, 'analysis.'), str_starts_with($name, 'group.'), str_starts_with($name, 'projects.') => 'rapporter',
+                str_starts_with($name, 'vat.') => 'moms',
+                str_starts_with($name, 'accounting.closing'), str_starts_with($name, 'accounting.annualReport'), str_starts_with($name, 'accounting.incomeTax'), str_starts_with($name, 'accounting.k10'), str_starts_with($name, 'accounting.fiscalYears') => 'bokslut',
+                str_starts_with($name, 'accounting.') => 'bokforing',
+                str_starts_with($name, 'invoicing.'), str_starts_with($name, 'payables.'), str_starts_with($name, 'pricing.') => 'fakturering',
+                str_starts_with($name, 'documents.'), str_starts_with($name, 'signing.') => 'dokument',
+                str_starts_with($name, 'payroll.') => 'lon',
+                str_starts_with($name, 'teams.'), str_starts_with($name, 'profile.'), str_starts_with($name, 'hq.') => 'installningar',
+                default => null,
+            };
+
+            return route('wt.help').($topic === null ? '' : '#'.$topic);
         }
 
         if (! self::enabled()) {

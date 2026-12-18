@@ -162,3 +162,22 @@ them as approved WT legal notices. Specialist PWA manifests, detailed
 administration texts and operational integrations still require further audit.
 No production deployment. CI and signed-in UI/PDF acceptance required before
 merge.
+
+## Contextual WT help and print identity
+
+The authenticated WT help page now has topic anchors for bookkeeping,
+reports, SIE, invoicing, VAT, year-end, documents, payroll, company settings
+and employee self-service. The existing help link selects a topic from the
+named route; unmatched pages keep the general help page. Instructions use
+existing navigation labels and warn against live filings or real data in test.
+The original manual, its public route restriction and its upstream content
+remain unchanged. This is a starter guide, not the complete release manual.
+
+Core ledger reports and VAT printouts include the approved WT mark only when
+printing in a WT installation; the company, organisation number, period,
+filters, values and exports remain unchanged. New mileage attachments use the
+same navy heading as the internal report PDFs. Existing attachment bytes are
+not re-rendered or rewritten. Quotes, orders, payslips, price agreements and
+customer statements retain the issuing company's brand; do not alter signed
+PDF evidence, statutory annual reports or previously issued documents. A
+visual print/PDF check in the isolated web environment remains required.

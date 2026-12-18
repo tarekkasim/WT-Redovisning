@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-18-wt-hjalp-utskrifter",
+      "datum": "2026-12-18T08:30:00+01:00",
+      "rubrik": "Sidnära hjälp och enhetliga rapportutskrifter",
+      "beskrivning": "WT:s hjälp länkar till rätt ämne från sidan du besöker. Utskrifter av bokföringsrapporter och moms får WT:s logotyp, och nya körjournalsunderlag får marinblå rubriker utan ändrade bokföringsuppgifter.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
       "id": "2026-12-18-wt-rapporter-hjalp",
       "datum": "2026-12-18T05:50:00+01:00",
       "rubrik": "WT-profil på rapporter, hjälp och inställningar",

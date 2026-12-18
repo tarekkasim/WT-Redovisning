@@ -3,8 +3,13 @@
 declare(strict_types=1);
 
 use App\Models\User;
+use App\Modules\Ai\AiModule;
+use App\Modules\Connect\ConnectModule;
+use App\Modules\Saas\SaasModule;
 use App\Support\Accessibility\PageTitle;
+use App\Support\Manual\Manual;
 use Illuminate\Support\Facades\Blade;
+use Tests\Support\Bookkeeping;
 
 it('shows the instance brand in the shared application mark and page titles', function () {
     config(['app.brand_name' => 'WT Redovisning']);
@@ -163,7 +168,7 @@ it('offers branded help without making the original manual public', function () 
         ->assertSee('Bokföring')
         ->assertDontSee('NONOX')
         ->assertDontSee('AGPL-3.0');
-    expect(App\Support\Manual\Manual::helpUrl('dashboard'))->toBe(route('wt.help'));
+    expect(Manual::helpUrl('dashboard'))->toBe(route('wt.help'));
     $this->get(route('manual.home'))->assertNotFound();
     $this->get(route('guide.home'))->assertOk();
     $this->get(route('developers.home'))->assertNotFound();
@@ -174,7 +179,7 @@ it('keeps the original manual on another installation', function () {
     $user = User::factory()->withCompany()->create();
 
     $this->actingAs($user)->get(route('wt.help'))->assertNotFound();
-    expect(App\Support\Manual\Manual::enabled())->toBeTrue();
+    expect(Manual::enabled())->toBeTrue();
 });
 
 it('shows the instance name in document guidance and preserves the original default', function () {
@@ -206,9 +211,9 @@ it('renders navy headings only for WT internal reports without changing accounti
 
 it('brands module names while keeping their keys stable', function () {
     config(['app.brand_name' => 'WT Redovisning']);
-    $ai = new App\Modules\Ai\AiModule;
-    $api = new App\Modules\Connect\ConnectModule;
-    $saas = new App\Modules\Saas\SaasModule;
+    $ai = new AiModule;
+    $api = new ConnectModule;
+    $saas = new SaasModule;
 
     expect($ai->name())->toBe('WT Redovisning AI')
         ->and($ai->key())->toBe('ai')
@@ -221,4 +226,63 @@ it('brands module names while keeping their keys stable', function () {
     expect($ai->name())->toBe('NONOX AI')
         ->and($api->name())->toBe('NONOX API')
         ->and($saas->name())->toBe('NONOX SaaS');
+});
+
+it('takes WT users to the relevant help topic with no change to the original manual', function () {
+    config(['app.brand_name' => 'WT Redovisning']);
+    $user = User::factory()->withCompany()->create();
+
+    $response = $this->actingAs($user)->get(route('wt.help'))->assertOk();
+    foreach ([
+        'accounting.vouchers.index' => 'bokforing',
+        'accounting.reports' => 'rapporter',
+        'accounting.sieImports.index' => 'sie',
+        'invoicing.invoices.index' => 'fakturering',
+        'vat.index' => 'moms',
+        'accounting.annualReport' => 'bokslut',
+        'documents.all' => 'dokument',
+        'payroll.index' => 'lon',
+        'teams.show' => 'installningar',
+    ] as $routeName => $topic) {
+        expect(Manual::helpUrl($routeName))->toBe(route('wt.help').'#'.$topic);
+        $response->assertSee('id="'.$topic.'"', false);
+    }
+
+    expect(Manual::helpUrl(null, 'personal'))->toBe(route('wt.help').'#min-sida')
+        ->and(Manual::helpUrl('dashboard'))->toBe(route('wt.help'));
+
+    config(['app.brand_name' => 'NONOX']);
+    expect(Blade::render('<x-wt-report-print-mark />'))->not->toContain('data-wt-report-print-mark');
+});
+
+it('renders a print-only WT mark without changing the report company', function () {
+    config(['app.brand_name' => 'WT Redovisning']);
+    [$user, $company] = Bookkeeping::company();
+
+    expect(Blade::render('<x-wt-report-print-mark />'))
+        ->toContain('data-wt-report-print-mark', 'hidden print:block', 'brand/wt-redovisning.svg');
+    $this->actingAs($user)->get(route('accounting.reports'))->assertOk()
+        ->assertSee('data-wt-report-print-mark', false)
+        ->assertSee($company->org_number);
+
+    config(['app.brand_name' => 'NONOX']);
+    $this->get(route('accounting.reports'))->assertOk()
+        ->assertDontSee('data-wt-report-print-mark', false);
+});
+
+it('uses navy for new WT mileage attachments without changing company and distance', function () {
+    $user = User::factory()->withCompany()->create();
+    $data = [
+        'company' => $user->currentCompany(),
+        'title' => 'Körjournal',
+        'driver' => 'Testförare',
+        'trips' => collect(),
+        'totalHm' => 0,
+    ];
+
+    config(['app.brand_name' => 'WT Redovisning']);
+    expect(view('mileage.trip-list-pdf', $data)->render())->toContain('h1 { color: #163B68; }', $user->currentCompany()->org_number, 'Testförare');
+
+    config(['app.brand_name' => 'NONOX']);
+    expect(view('mileage.trip-list-pdf', $data)->render())->not->toContain('h1 { color: #163B68; }');
 });
