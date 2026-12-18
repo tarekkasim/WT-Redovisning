@@ -368,20 +368,76 @@ it('is well-formed XHTML whose facts all point at declared namespaces, contexts 
     expect(array_diff($contexts, $used))->toBe([]);
 });
 
-it('refuses, naming the line, when the report prints something the taxonomy map cannot tag', function () {
-    // Maskiner och inventarier: NONOX prints one line, the K2 taxonomy has two.
-    Bookkeeping::post($this->owner, $this->company, 1_000_000, 1220, 1930, '2027-09-01');
+it('tags distinct tangible asset classes and matches the PDF values', function () {
+    foreach ([1210, 1219, 1220, 1229, 1290, 1299, 7832] as $number) {
+        Account::query()->firstOrCreate(['number' => $number], ['name' => "Konto {$number}", 'type' => AccountType::forNumber($number)]);
+    }
+
+    Bookkeeping::post($this->owner, $this->company, 1_200_000, 1210, 1930, '2027-09-01');
+    Bookkeeping::post($this->owner, $this->company, 120_000, 7832, 1219, '2027-12-01');
+    Bookkeeping::post($this->owner, $this->company, 800_000, 1220, 1930, '2027-09-01');
+    Bookkeeping::post($this->owner, $this->company, 80_000, 7832, 1229, '2027-12-01');
+    Bookkeeping::post($this->owner, $this->company, 200_000, 1290, 1930, '2027-09-01');
+    Bookkeeping::post($this->owner, $this->company, 20_000, 7832, 1299, '2027-12-01');
+
+    // Sell part of the production equipment for its book value: 2,000 - 200 = 1,800.
+    Bookkeeping::postRows($this->owner, $this->company, '2027-12-15', [1930 => 180_000, 1219 => 20_000, 1210 => -200_000]);
+
+    $data = AnnualReportDocument::data($this->company, $this->year, $this->report);
+    $lines = collect($data['balance']['sections'])->flatMap(fn ($section) => $section['lines'])->keyBy('key');
+    $notes = collect($data['fixedAssets'])->keyBy('key');
+
+    expect($lines['machinery'])->toMatchArray(['amount' => 900_000, 'previous' => 0])
+        ->and($lines['equipment'])->toMatchArray(['amount' => 720_000, 'previous' => 0])
+        ->and($lines['other_tangible'])->toMatchArray(['amount' => 180_000, 'previous' => 0])
+        ->and($lines->has('machinery_unclassified'))->toBeFalse()
+        ->and($notes['machinery']['acquisition'])->toBe(['opening' => 0, 'additions' => 1_200_000, 'disposals' => 200_000, 'closing' => 1_000_000])
+        ->and($notes['machinery']['depreciation'])->toBe(['opening' => 0, 'disposals' => 20_000, 'charge' => 120_000, 'closing' => 100_000])
+        ->and($data['balance']['assets'])->toBe($data['balance']['equity_liabilities']);
+
+    $xhtml = K2AnnualReportIxbrl::render($this->company, $this->year, $this->report);
+    $document = ixbrlK2Document($xhtml);
+    expect(ixbrlK2AmountCells($document))->toBe(ixbrlK2AmountCells(ixbrlK2Html(AnnualReportDocument::html($this->company, $this->year, $this->report))));
+    $facts = ixbrlK2Facts($document);
+    $end = 'i:2027-12-31';
+    $start = 'i:2026-12-31';
+    $duration = 'd:2027-01-01..2027-12-31';
+
+    foreach (['MaskinerAndraTekniskaAnlaggningar' => 9_000, 'InventarierVerktygInstallationer' => 7_200, 'OvrigaMateriellaAnlaggningstillgangar' => 1_800] as $concept => $amount) {
+        // Both the balance and the note use the same concept and must agree.
+        expect(array_unique($facts["se-gen-base:{$concept}|{$end}"]))->toBe([(float) $amount])
+            ->and(array_unique($facts["se-gen-base:{$concept}|{$start}"]))->toBe([0.0]);
+    }
+
+    expect($facts["se-gen-base:MaskinerAndraTekniskaAnlaggningarAnskaffningsvarden|{$end}"])->toBe([10_000.0])
+        ->and($facts["se-gen-base:MaskinerAndraTekniskaAnlaggningarAvskrivningar|{$end}"])->toBe([1_000.0])
+        ->and($facts["se-gen-base:MaskinerAndraTekniskaAnlaggningarForandringAnskaffningsvardenForsaljningarUtrangeringar|{$duration}"])->toBe([-2_000.0])
+        ->and($facts["se-gen-base:MaskinerAndraTekniskaAnlaggningarForandringAvskrivningarAretsAvskrivningar|{$duration}"])->toBe([-1_200.0])
+        ->and($facts["se-gen-base:MateriellaAnlaggningstillgangar|{$end}"])->toBe([214_000.0]);
+
+    // Optional synthetic fixture for Arelle in the isolated CI job; never any live data.
+    $directory = getenv('WT_K2_IXBRL_FIXTURE_DIR');
+
+    if (is_string($directory) && is_dir($directory)) {
+        file_put_contents($directory.'/wt-k2-tangible.xhtml', $xhtml);
+    }
+});
+
+it('refuses ambiguous legacy and impairment accounts even when their net balance is zero', function (int $number) {
+    Account::query()->firstOrCreate(['number' => $number], ['name' => "Konto {$number}", 'type' => AccountType::forNumber($number)]);
+    Bookkeeping::post($this->owner, $this->company, 1_000_000, $number, 1930, '2027-09-01');
+    Bookkeeping::post($this->owner, $this->company, 1_000_000, 1930, $number, '2027-09-02');
 
     expect(fn () => K2AnnualReportIxbrl::render($this->company, $this->year, $this->report))
-        ->toThrow(IxbrlRefused::class, 'Balansräkning: Maskiner och inventarier');
+        ->toThrow(IxbrlRefused::class, "Konton: {$number}");
 
     $this->from(route('accounting.annualReport'))
         ->get(route('accounting.annualReport.ixbrl', $this->year))
         ->assertRedirect(route('accounting.annualReport'));
 
     expect(session(Toast::SESSION_KEY)[0]['type'])->toBe('error')
-        ->and(session(Toast::SESSION_KEY)[0]['message'])->toContain('Maskiner och inventarier');
-});
+        ->and(session(Toast::SESSION_KEY)[0]['message'])->toContain((string) $number);
+})->with([1200, 1230, 1240, 1250, 1260, 1270, 1218, 1228, 1298]);
 
 it('refuses a missing business description, a note without a concept and another legal form', function () {
     $refusal = function (): array {

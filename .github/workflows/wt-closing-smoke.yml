@@ -105,4 +105,14 @@ jobs:
       - name: K2 iXBRL export regression and taxonomy checks
         env:
           BOLAGSVERKET_TAXONOMY_DIR: ${{ steps.taxonomy.outputs.dir }}
+          WT_K2_IXBRL_FIXTURE_DIR: ${{ runner.temp }}
         run: PGTZ=UTC DB_DATABASE=nonox_test_wt_closing vendor/bin/pest tests/Feature/AnnualReport/IxbrlAnnualReportTest.php
+      - name: Validate generated mixed-asset iXBRL against pinned taxonomy
+        env:
+          ARELLE_LOG_DIR: ${{ runner.temp }}/wt-arelle-logs
+        run: |
+          python3 -m venv "$RUNNER_TEMP/arelle"
+          "$RUNNER_TEMP/arelle/bin/pip" install --quiet arelle-release==2.47.4
+          export PATH="$RUNNER_TEMP/arelle/bin:$PATH"
+          test -s "$RUNNER_TEMP/wt-k2-tangible.xhtml"
+          scripts/validate-ixbrl-arelle.sh "$(dirname "${{ steps.taxonomy.outputs.dir }}")/package.zip" "$RUNNER_TEMP/wt-k2-tangible.xhtml"

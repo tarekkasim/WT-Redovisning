@@ -20,7 +20,6 @@ use App\Models\Account;
 use App\Models\FiscalYear;
 use App\Models\OpeningBalance;
 use App\Models\Voucher;
-use App\Support\Ixbrl\IxbrlRefused;
 use App\Support\Ixbrl\K2AnnualReportIxbrl;
 use App\Support\Tenancy\CurrentCompany;
 use Carbon\CarbonImmutable;
@@ -114,12 +113,7 @@ it('reconciles two years of accruals, depreciation, closing, reports and tax exp
     ])->and($data['balance'])->toMatchArray(['assets' => 9_900_000, 'equity_liabilities' => 9_900_000, 'equity' => 8_177_100])
         ->and($data['disposition'])->toBe(['free' => 5_677_100, 'dividend' => 1_000_000, 'carried' => 4_677_100])
         ->and($data['fixedAssets'][0]['book_value'])->toBe(3_300_000);
-    $this->get(route('accounting.annualReport.show', $year))->assertOk()->assertSee('Maskiner och inventarier')->assertSee('WT Testledamot');
-
-    // Known unsupported taxonomy mapping must refuse rather than emit misleading tags.
-    // Lifting this limitation requires a separate mapping change and independent validation.
-    expect(fn () => K2AnnualReportIxbrl::render($company, $year, $report))
-        ->toThrow(IxbrlRefused::class, 'Balansräkning: Maskiner och inventarier');
+    $this->get(route('accounting.annualReport.show', $year))->assertOk()->assertSee('Inventarier, verktyg och installationer')->assertSee('WT Testledamot');
 
     expect($closing->close($owner, $year)->status)->toBe(FiscalYearStatus::Closed)
         ->and(fn () => Bookkeeping::post($owner, $company, 100, 1930, 3001, '2026-12-31'))->toThrow(ValidationException::class);
@@ -184,6 +178,24 @@ it('reconciles two years of accruals, depreciation, closing, reports and tax exp
         ->and(array_column($data['multiYear'], 'net_sales'))->toBe([8_000_000, 10_000_000])
         ->and($data['fixedAssets'][0]['depreciation'])->toMatchArray(['opening' => 300_000, 'charge' => 1_200_000, 'closing' => 1_500_000])
         ->and($data['fixedAssets'][0]['book_value'])->toBe(2_100_000);
+    // Export the second year, after the opening capital and profit disposition are known.
+    $xhtml = K2AnnualReportIxbrl::render($company, $next, $second);
+    $doc = new DOMDocument;
+    expect($doc->loadXML($xhtml, LIBXML_NONET))->toBeTrue();
+    $xpath = new DOMXPath($doc);
+    $xpath->registerNamespace('ix', 'http://www.xbrl.org/2013/inlineXBRL');
+    $xpath->registerNamespace('xbrli', 'http://www.xbrl.org/2003/instance');
+    $assetFacts = [];
+
+    foreach ($xpath->query('//ix:nonFraction[@name="se-gen-base:InventarierVerktygInstallationer"]') ?: [] as $fact) {
+        $contextId = $fact->getAttribute('contextRef');
+        $instant = $xpath->evaluate('string(//xbrli:context[@id="'.$contextId.'"]/xbrli:period/xbrli:instant)');
+        $assetFacts[$instant][] = (int) str_replace([' ', "\u{a0}"], '', $fact->textContent);
+    }
+
+    expect(array_unique($assetFacts['2027-12-31']))->toBe([21_000])
+        ->and(array_unique($assetFacts['2026-12-31']))->toBe([33_000]);
+
     $pdf = $this->get(route('accounting.annualReport.pdf', $next))->assertOk()->assertHeader('Content-Type', 'application/pdf');
     expect(str_starts_with((string) $pdf->getContent(), '%PDF'))->toBeTrue()
         ->and($closing->close($owner, $next)->status)->toBe(FiscalYearStatus::Closed);

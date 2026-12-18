@@ -66,6 +66,10 @@ final class K2AnnualReportIxbrl
 
         $missing = $writer->missing();
 
+        if ($data['unmappedAssetAccounts'] !== []) {
+            $missing[] = __('Konton').': '.implode(', ', $data['unmappedAssetAccounts']);
+        }
+
         if (! filled($report->business_description)) {
             array_unshift($missing, __('Allmänt om verksamheten (texten saknas)'));
         }

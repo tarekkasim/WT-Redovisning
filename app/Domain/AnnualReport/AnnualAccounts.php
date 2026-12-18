@@ -528,6 +528,30 @@ final class AnnualAccounts
         return array_keys($this->current);
     }
 
+    /**
+     * Account numbers with actual opening amounts or postings in either year, for export guards.
+     *
+     * @param  list<array{0: int, 1: int}>  $ranges
+     * @return list<int>
+     */
+    public function activeAccountsInRanges(array $ranges): array
+    {
+        $active = [];
+
+        foreach ([$this->current, $this->previous ?? []] as $ledger) {
+            foreach ($ledger as $number => $amounts) {
+                if (self::inRanges($number, $ranges) && ($amounts['opening'] !== 0 || $amounts['debit'] !== 0 || $amounts['credit'] !== 0)) {
+                    $active[$number] = true;
+                }
+            }
+        }
+
+        $numbers = array_keys($active);
+        sort($numbers);
+
+        return $numbers;
+    }
+
     /** Debit minus credit for the year on the accounts in the range. */
     public function movementOf(int $from, int $to): int
     {
