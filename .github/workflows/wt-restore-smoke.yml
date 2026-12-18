@@ -1,0 +1,105 @@
+name: WT backup restoration acceptance
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/wt-restore-smoke.yml'
+      - 'scripts/wt-restore-fixture.php'
+      - 'scripts/restore-test.sh'
+      - 'app/**'
+      - 'config/**'
+      - 'database/**'
+      - 'composer.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    name: Synthetic encrypted backup and independent restoration
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      APP_ENV: local
+      APP_DEBUG: 'false'
+      APP_URL: http://127.0.0.1
+      DB_CONNECTION: pgsql
+      DB_DATABASE: nonox_test_wt_restore
+      DB_PORT: 55432
+      DB_PASSWORD: ''
+      MAIL_MAILER: array
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      PRIVATE_FILES_DRIVER: encrypted
+      NONOX_HOSTED: 'false'
+      NONOX_STATUS_HEARTBEAT: '0'
+      SKATTEVERKET_ENVIRONMENT: test
+      PGTZ: UTC
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, intl, bcmath
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Check fixture style
+        run: vendor/bin/pint --test -vvv scripts/wt-restore-fixture.php
+      - name: Round-trip encrypted runner-local database and files
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$GITHUB_ACTIONS" = true
+          test "$DB_DATABASE" = nonox_test_wt_restore
+          test -z "${DB_URL:-}"
+          test -z "${DB_MIGRATION_URL:-}"
+          test -z "${DB_MIGRATION_USERNAME:-}"
+          export PG_BIN
+          PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)"
+          test -x "$PG_BIN/initdb"
+          test -x "$PG_BIN/pg_restore"
+          work="$RUNNER_TEMP/wt-restore"
+          mkdir "$work"
+          mkdir "$work/source-socket" "$work/gnupg"
+          chmod 700 "$work/gnupg"
+          export GNUPGHOME="$work/gnupg"
+          printf '%s\n' 'pinentry-mode loopback' > "$GNUPGHOME/gpg.conf"
+          export DB_HOST="$work/source-socket"
+          export DB_USERNAME
+          DB_USERNAME="$(id -un)"
+          export NONOX_BACKUP_PASSPHRASE_FILE="$work/passphrase"
+          openssl rand -hex 32 > "$NONOX_BACKUP_PASSPHRASE_FILE"
+          trap '"$PG_BIN/pg_ctl" -D "$work/source-pg" -m fast stop >/dev/null 2>&1 || true; gpgconf --kill gpg-agent || true; rm -rf "$work"' EXIT
+          "$PG_BIN/initdb" -D "$work/source-pg" -U "$DB_USERNAME" --auth=trust -E UTF8 --locale=C >/dev/null
+          "$PG_BIN/pg_ctl" -D "$work/source-pg" -w -l "$work/source.log" -o "-k $DB_HOST -p $DB_PORT -c listen_addresses=''" start >/dev/null
+          "$PG_BIN/createdb" -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" "$DB_DATABASE"
+          cp .env.example .env
+          DB_DATABASE=nonox_test_wt_restore php artisan key:generate
+          DB_DATABASE=nonox_test_wt_restore php artisan migrate --force
+          DB_DATABASE=nonox_test_wt_restore php scripts/wt-restore-fixture.php
+          "$PG_BIN/pg_dump" -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USERNAME" --format=custom "$DB_DATABASE" > "$work/db.dump"
+          tar -C storage/app -czf "$work/files.tar.gz" private
+          gpg --batch --quiet --symmetric --cipher-algo AES256 --passphrase-file "$NONOX_BACKUP_PASSPHRASE_FILE" -o "$work/db.dump.gpg" "$work/db.dump"
+          gpg --batch --quiet --symmetric --cipher-algo AES256 --passphrase-file "$NONOX_BACKUP_PASSPHRASE_FILE" -o "$work/files.tar.gz.gpg" "$work/files.tar.gz"
+          # The production restore utility starts a completely separate socket-only cluster.
+          # Stop the source first: the verification cannot accidentally read the live fixture.
+          "$PG_BIN/pg_ctl" -D "$work/source-pg" -m fast stop >/dev/null
+          DB_DATABASE=nonox_test_wt_restore bash scripts/restore-test.sh "$work/db.dump.gpg" "$work/files.tar.gz.gpg" | tee "$work/success.log"
+          grep -q 'Återställningen är godkänd' "$work/success.log"
+          test "$(grep -c '2 verifikationer och deras underlag är intakta' "$work/success.log")" -eq 2
+          # Negative control: the same database with an intentionally empty file backup must fail.
+          mkdir -p "$work/missing/private"
+          tar -C "$work/missing" -czf "$work/missing.tar.gz" private
+          gpg --batch --quiet --symmetric --cipher-algo AES256 --passphrase-file "$NONOX_BACKUP_PASSPHRASE_FILE" -o "$work/missing.tar.gz.gpg" "$work/missing.tar.gz"
+          status=0
+          DB_DATABASE=nonox_test_wt_restore bash scripts/restore-test.sh "$work/db.dump.gpg" "$work/missing.tar.gz.gpg" > "$work/missing.log" 2>&1 || status=$?
+          cat "$work/missing.log"
+          test "$status" -eq 1
+          test "$(grep -c 'underlaget "synthetic-receipt.pdf" saknas' "$work/missing.log")" -eq 2
+          echo "Positive restoration and missing-document negative control verified."
