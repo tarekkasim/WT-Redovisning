@@ -448,7 +448,9 @@ it('puts each OB code on the cost centre whose shift gave it, and hourly pay by 
 
     $codes = PayCode::query()->pluck('code', 'id');
     $reports = TimeReport::query()->orderBy('pay_code_id')->orderBy('cost_center_id')->get()
-        ->map(fn (TimeReport $report): array => [$codes[$report->pay_code_id], $report->cost_center_id, $report->hours])->sortBy(fn (array $r): string => $r[0].$r[1])->values()->all();
+        ->map(fn (TimeReport $report): array => [$codes[$report->pay_code_id], $report->cost_center_id, $report->hours])
+        ->sort(fn (array $a, array $b): int => [$a[0], $a[1]] <=> [$b[0], $b[1]])
+        ->values()->all();
 
     expect($reports)->toBe([
         ['GR_OB', $this->bar->id, '3.00'],
