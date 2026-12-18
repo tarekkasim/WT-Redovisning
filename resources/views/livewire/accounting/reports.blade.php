@@ -101,7 +101,7 @@
         </div>
     </x-ui.card>
 
-    <x-ui.card>
+    <x-ui.card data-wt-report-card>
         <div class="mb-4">
             <div class="flex flex-wrap items-baseline justify-between gap-x-4">
                 <h2 class="text-lg font-semibold text-gray-900">{{ $kontoanalys ? __('Kontoanalys för konto :number', ['number' => $filters->account]) : $tabs[$filters->report] }}</h2>

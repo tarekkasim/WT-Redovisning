@@ -41,12 +41,18 @@ async function assertRowLast(page, first, amount) {
 }
 
 async function reportPdf(page, name, rows = []) {
+    assert.equal(await page.locator('body[data-wt-report-print]').count(), 1);
     const mark = page.locator('[data-wt-report-print-mark]');
     assert.equal(await mark.count(), 1);
     assert.equal(await mark.isVisible(), false, 'Print mark should be hidden on screen');
+    assert.ok(await page.locator('[data-sticky-bar]:visible').count() > 0);
     await page.emulateMedia({ media: 'print', colorScheme: 'light' });
     try {
         await mark.waitFor({ state: 'visible' });
+        await page.locator('[data-wt-print-shell]').waitFor({ state: 'visible' });
+        assert.equal(await page.locator('[data-sticky-bar]:visible').count(), 0);
+        assert.equal(await page.locator('[data-wt-print-shell] > footer:visible').count(), 0);
+        assert.equal(await page.locator('[data-guide-tips]').count(), 0);
         await mark.locator('img').evaluate(img => img.decode());
         assert.match(await mark.locator('img').getAttribute('src'), /wt-redovisning\.svg$/);
         assert.match(await page.locator('main').innerText(), /Demo AB/);
@@ -54,8 +60,14 @@ async function reportPdf(page, name, rows = []) {
         const pdf = await page.pdf({ path: out + '/' + name + '.pdf', format: 'A4', printBackground: true });
         assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
         assert.ok(pdf.length > 1000, 'Unexpectedly small PDF');
+        // Chromium's uncompressed page dictionaries: short fixed fixtures must
+        // fit on one page, with no trailing blank viewport page.
+        if (['saldobalans', 'balans', 'moms', 'verifikationer'].includes(name)) {
+            assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length, 1, 'Expected one page: ' + name);
+        }
     } finally {
         await page.emulateMedia({ media: 'screen' });
+        assert.ok(await page.locator('[data-sticky-bar]:visible').count() > 0);
     }
 }
 

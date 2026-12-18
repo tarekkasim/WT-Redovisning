@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-18-wt-rena-rapportutskrifter",
+      "datum": "2026-12-18T14:00:00+01:00",
+      "rubrik": "Renare rapportutskrifter för WT",
+      "beskrivning": "Bokförings- och momsrapporter skrivs ut som dokument utan appens navigering, gamla hjälptips eller sidfot. Verifikationslistan får tydliga kolumnrubriker och bokföringsbeloppen är oförändrade.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
       "id": "2026-12-18-wt-hjalp-utskrifter",
       "datum": "2026-12-18T08:30:00+01:00",
       "rubrik": "Sidnära hjälp och enhetliga rapportutskrifter",

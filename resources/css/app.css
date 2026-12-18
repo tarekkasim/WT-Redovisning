@@ -263,3 +263,87 @@ input:where([type='checkbox']):indeterminate {
         font-size: 1rem;
     }
 }
+
+
+/* Only WT's ledger and VAT printouts: paper is a document, not the app
+ * viewport. Keep company warnings, report contents and accounting labels. */
+@page wt-report {
+    margin: 12mm;
+}
+
+@media print {
+    body[data-wt-report-print] {
+        page: wt-report;
+        margin: 0;
+        background: #fff;
+        color: #172033;
+    }
+
+    body[data-wt-report-print] > :not([data-wt-print-shell]),
+    body[data-wt-report-print] [data-sticky-bar],
+    body[data-wt-report-print] [data-guide-tips],
+    body[data-wt-report-print] [data-wt-print-shell] > footer {
+        display: none !important;
+    }
+
+    body[data-wt-report-print] [data-wt-print-shell] {
+        min-height: 0;
+        padding: 0;
+        background: #fff;
+    }
+
+    body[data-wt-report-print] [data-wt-report-content] {
+        width: 100%;
+        padding: 0;
+        background: #fff;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] {
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] .overflow-x-auto {
+        overflow: visible;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] table {
+        width: 100%;
+        font-size: 9.5pt;
+        line-height: 1.25;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] :is(th, td) {
+        position: static;
+        padding-block: 3px;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] tr {
+        break-inside: avoid;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] :is(h2, h3) {
+        break-after: avoid;
+    }
+
+    /* The voucher list's accessible column headings also belong on paper. */
+    body[data-wt-report-print] [data-wt-report-card] thead.sr-only {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0;
+        overflow: visible;
+        clip: auto;
+        white-space: normal;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] thead.sr-only th {
+        text-align: left;
+        font-weight: 500;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] thead.sr-only th:nth-last-child(-n + 3) {
+        text-align: right;
+    }
+}

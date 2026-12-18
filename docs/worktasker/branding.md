@@ -181,3 +181,14 @@ not re-rendered or rewritten. Quotes, orders, payslips, price agreements and
 customer statements retain the issuing company's brand; do not alter signed
 PDF evidence, statutory annual reports or previously issued documents. A
 visual print/PDF check in the isolated web environment remains required.
+
+## WT ledger and VAT document printing
+
+The WT report and VAT routes use a print-only paper layout. Navigation,
+application footer and unreviewed upstream guide tips are not part of the
+printed report. The company identity, period, accounting data and company
+warnings remain; the voucher list shows the accessible column headings on
+paper. On-screen navigation and upstream-branded installations are unchanged.
+The WT browser smoke workflow posts two synthetic vouchers and verifies the
+reports, CSVs and print PDFs in its isolated runner database. Visual inspection
+of the PDF artifacts remains part of acceptance before a release.
