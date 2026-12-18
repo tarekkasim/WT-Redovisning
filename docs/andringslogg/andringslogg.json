@@ -32,6 +32,62 @@
   ],
   "poster": [
     {
+      "id": "2026-12-18-wt-hjalp-utskrifter",
+      "datum": "2026-12-18T08:30:00+01:00",
+      "rubrik": "Sidnära hjälp och enhetliga rapportutskrifter",
+      "beskrivning": "WT:s hjälp länkar till rätt ämne från sidan du besöker. Utskrifter av bokföringsrapporter och moms får WT:s logotyp, och nya körjournalsunderlag får marinblå rubriker utan ändrade bokföringsuppgifter.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
+      "id": "2026-12-18-wt-rapporter-hjalp",
+      "datum": "2026-12-18T05:50:00+01:00",
+      "rubrik": "WT-profil på rapporter, hjälp och inställningar",
+      "beskrivning": "WT-installationen får egna modulnamn och rapporttexter, marinblå rubriker på interna rapporter samt en egen hjälpsida. Bokföringsvärden och tekniska integrationsnycklar ändras inte.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
+      "id": "2026-12-17-wt-publik-identitet",
+      "datum": "2026-12-17T00:06:00+01:00",
+      "rubrik": "Egen kundvänd identitet i WT-förhandsvisningen",
+      "beskrivning": "WT får egna sidfötter, cookie-information och offline-sida. Ogranskade publika sidor från originalet spärras i WT-förhandsvisningen och sökmotorindexering förblir avstängd.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
+      "id": "2026-12-17-wt-mejl-faktura",
+      "datum": "2026-12-17T00:05:00+01:00",
+      "rubrik": "WT-profil på mejl och nya fakturor",
+      "beskrivning": "WT-installationens systemmejl använder den egna logotypen och en blå profil. Nya fakturor för företag utan egna färger får en marinblå standardprofil, medan avsändare, företagsprofil och tidigare sparade fakturor bevaras.",
+      "typ": "Förbättrat",
+      "omrade": "Fakturering"
+    },
+    {
+      "id": "2026-12-17-wt-startsida",
+      "datum": "2026-12-17T00:03:00+01:00",
+      "rubrik": "Egen förhandsvisning av WT Redovisning",
+      "beskrivning": "WT-installationen får en egen responsiv startsida med inloggning och översikt över ekonomifunktionerna. Förhandsvisningen är avstängd som standard och visar inga priser eller villkor från originalet.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
+      "id": "2026-12-17-wt-logotyp",
+      "datum": "2026-12-17T00:02:00+01:00",
+      "rubrik": "Godkänd logotyp för WT Redovisning",
+      "beskrivning": "WT-installationen visar sin egen marinblå vektorlogotyp på inloggningen, en vit variant i menyn och en egen flikikon. Originalets standardvarumärke påverkas inte.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
+      "id": "2026-12-17-wt-fargprofil",
+      "datum": "2026-12-17T00:01:00+01:00",
+      "rubrik": "Egen färgprofil för WT Redovisning",
+      "beskrivning": "WT-installationen får blå knappar och länkar, marinblå meny, ljus bakgrund och en tydlig produktidentitet ovanför företagsväljaren. Företagens egna färger och originalets standardprofil bevaras.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
       "id": "2026-12-17-wt-installationsvarumarke",
       "datum": "2026-12-17T00:00:00+01:00",
       "rubrik": "Valbart installationsvarumärke för WT Redovisning",

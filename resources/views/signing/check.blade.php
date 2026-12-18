@@ -42,7 +42,7 @@
                 @endif
 
                 @if($emailCode && $testCompany)
-                    <p class="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200" role="status" data-testid="signing-check-test-company">{{ __('Det här är ett testföretag i NONOX. Testföretag skickar inga mejl, så ingen kod kan skickas. Be avsändaren skicka med en åtkomstkod i stället.') }}</p>
+                    <p class="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200" role="status" data-testid="signing-check-test-company">{{ __('Det här är ett testföretag i :program. Testföretag skickar inga mejl, så ingen kod kan skickas. Be avsändaren skicka med en åtkomstkod i stället.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
                 @elseif($emailCode && ! $codeSent)
                     <form method="POST" action="{{ route('signing.code', ['token' => $token]) }}" class="mt-6" data-once-form>
                         @csrf
@@ -76,7 +76,7 @@
         </div>
 
         <p class="mt-6 text-xs text-gray-600">{{ __('Kontrollen minskar risken att någon annan använder en vidarebefordrad länk. Underskriften blir fortfarande en enkel elektronisk underskrift. Efter kontrollen kan du läsa dokumentet i den här webbläsaren i 30 minuter.') }}</p>
-        <p class="mt-8 text-center text-xs text-gray-600">{{ __('Skickat av :company med NONOX.', ['company' => $companyName]) }}</p>
+        <p class="mt-8 text-center text-xs text-gray-600">{{ __('Skickat av :company med :program.', ['program' => config('app.brand_name', 'NONOX'), 'company' => $companyName]) }}</p>
     </main>
 </body>
 </html>

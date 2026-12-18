@@ -1,13 +1,13 @@
 @php($input = 'block w-full border-gray-300 focus:border-accent-500 focus:ring-accent-500 rounded-lg shadow-xs')
 <form wire:submit="save" class="space-y-5">
     <div class="rounded-lg border border-gray-200 p-4 text-sm text-gray-700">
-        <p class="font-medium text-gray-900">{{ __('Det här innebär det att använda NONOX AI') }}</p>
+        <p class="font-medium text-gray-900">{{ __('Det här innebär det att använda :program AI', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
         <ul class="mt-2 list-disc space-y-1 pl-5">
-            <li>{{ __('Ni använder ert eget konto hos AI-leverantören och betalar leverantören direkt för varje analys. NONOX tar inget betalt och har ingen del i kostnaden.') }}</li>
+            <li>@if(config('app.brand_name') === 'WT Redovisning'){{ __('Ni använder ert eget konto hos AI-leverantören och betalar leverantören direkt för varje analys.') }}@else{{ __('Ni använder ert eget konto hos AI-leverantören och betalar leverantören direkt för varje analys. NONOX tar inget betalt och har ingen del i kostnaden.') }}@endif</li>
             <li>{{ __('Underlaget skickas till leverantören för att läsas. Hur leverantören hanterar data från API-anrop står i leverantörens villkor; läs dem innan ni slår på modulen.') }}</li>
-            <li>{{ __('Kör ni NONOX själva, på egen dator eller egen server, gäller samma sak: det är er nyckel och ert konto.') }}</li>
+            <li>{{ __('Kör ni :program själva, på egen dator eller egen server, gäller samma sak: det är er nyckel och ert konto.', ['program' => config('app.brand_name', 'NONOX')]) }}</li>
             <li>{{ __('AI:n fyller bara i ett förslag. Ingenting sparas eller bokförs förrän någon hos er har kontrollerat och sparat.') }}</li>
-            <li>{{ __('Modellerna väljs av Laravel AI SDK, som vet vilken modell som är billigast och vilken som är bäst hos varje leverantör. Listan följer med när NONOX uppdateras, så ni får nya, billigare modeller utan att ändra något.') }}</li>
+            <li>{{ __('Modellerna väljs av Laravel AI SDK, som vet vilken modell som är billigast och vilken som är bäst hos varje leverantör. Listan följer med när :program uppdateras, så ni får nya, billigare modeller utan att ändra något.', ['program' => config('app.brand_name', 'NONOX')]) }}</li>
         </ul>
     </div>
 
@@ -57,7 +57,7 @@
         </div>
     </fieldset>
 
-    <p class="text-xs text-gray-500">{{ __('Underlagen skickas till den valda leverantören för analys. NONOX AI fyller i ett förslag; inget sparas eller bokförs förrän du själv gör det.') }}</p>
+    <p class="text-xs text-gray-500">{{ __('Underlagen skickas till den valda leverantören för analys. :program AI fyller i ett förslag; inget sparas eller bokförs förrän du själv gör det.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
     <label class="flex items-start gap-3 rounded-xl bg-gray-50 p-4 text-sm text-gray-800">
         <x-checkbox wire:model="readEmployeeReceipts" class="mt-0.5" />
         <span>{{ __('Låt AI läsa de anställdas kvitton för utlägg') }}

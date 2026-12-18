@@ -127,7 +127,7 @@
                         <div class="mt-2 flex flex-wrap gap-4">
                             <button type="button" wire:click="editNote('{{ $note->key }}')" class="text-sm font-medium text-accent-700 hover:underline">{{ $note->overridden() ? __('Ändra egen formulering') : __('Skriv med egna ord') }}</button>
                             @if($note->overridden())
-                                <button type="button" wire:click="removeNoteOverride('{{ $note->key }}')" class="text-sm font-medium text-red-700 hover:underline">{{ __('Använd NONOX text') }}</button>
+                                <button type="button" wire:click="removeNoteOverride('{{ $note->key }}')" class="text-sm font-medium text-red-700 hover:underline">{{ __('Använd :program text', ['program' => config('app.brand_name', 'NONOX')]) }}</button>
                             @endif
                         </div>
                     @endif

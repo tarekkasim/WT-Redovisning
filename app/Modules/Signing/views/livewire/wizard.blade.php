@@ -222,7 +222,7 @@
                             </select>
                         </x-ui.field>
                         @if(($signer['verification'] ?? 'NONE') === 'ACCESS_CODE')
-                            <x-ui.field for="wizard-access-{{ $index }}" :label="__('Åtkomstkod')" error="signers.{{ $index }}.access_code" :hint="__('Minst 6 tecken, eller 8 om koden bara har siffror. Använd inte personnummer, telefonnummer eller annat som går att ta reda på. Lämna koden till undertecknaren på annat sätt, till exempel per telefon; NONOX skickar den aldrig.')">
+                            <x-ui.field for="wizard-access-{{ $index }}" :label="__('Åtkomstkod')" error="signers.{{ $index }}.access_code" :hint="__('Minst 6 tecken, eller 8 om koden bara har siffror. Använd inte personnummer, telefonnummer eller annat som går att ta reda på. Lämna koden till undertecknaren på annat sätt, till exempel per telefon; :program skickar den aldrig.', ['program' => config('app.brand_name', 'NONOX')])">
                                 <div class="mt-1 flex gap-2">
                                     <input id="wizard-access-{{ $index }}" type="text" class="{{ $input }}" wire:model="signers.{{ $index }}.access_code" autocomplete="off" maxlength="64" required>
                                     <button type="button" class="min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium ring-1 ring-gray-300 hover:bg-gray-50 sm:min-h-0" wire:click="suggestCode({{ $index }})">{{ __('Föreslå kod') }}</button>
@@ -284,7 +284,7 @@
                     <legend class="text-sm font-semibold text-gray-900">{{ __('Konfidentiellt') }}</legend>
                     <label class="mt-2 flex items-start gap-3 text-sm">
                         <input type="checkbox" class="mt-0.5 size-5 rounded border-gray-300 text-accent-600" wire:model="confidential">
-                        <span>{{ __('Gör signeringen konfidentiell. I NONOX syns den då bara för dig och för dem som har behörigheten att hantera signering (som standard ägare, administratörer och redovisningskonsulter), och företagets kopia med alla signeringsbevis går bara till dig. Valet går inte att ändra efteråt. Undertecknarna och kopiemottagarna får dokumentet som vanligt.') }}</span>
+                        <span>{{ __('Gör signeringen konfidentiell. I :program syns den då bara för dig och för dem som har behörigheten att hantera signering (som standard ägare, administratörer och redovisningskonsulter), och företagets kopia med alla signeringsbevis går bara till dig. Valet går inte att ändra efteråt. Undertecknarna och kopiemottagarna får dokumentet som vanligt.', ['program' => config('app.brand_name', 'NONOX')]) }}</span>
                     </label>
                     <x-input-error for="confidential" class="mt-2" />
                 </fieldset>

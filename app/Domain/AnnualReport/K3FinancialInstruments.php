@@ -18,7 +18,7 @@ enum K3FinancialInstruments: string implements K3PolicyValue
     {
         return match ($this) {
             self::Chapter11 => null,
-            self::Chapter12 => (string) __('NONOX stöder bara värdering av finansiella instrument utifrån anskaffningsvärdet (K3 kapitel 11). Värdering till verkligt värde enligt kapitel 12 stöds inte.'),
+            self::Chapter12 => (string) __(':program stöder bara värdering av finansiella instrument utifrån anskaffningsvärdet (K3 kapitel 11). Värdering till verkligt värde enligt kapitel 12 stöds inte.', ['program' => config('app.brand_name', 'NONOX')]),
         };
     }
 }

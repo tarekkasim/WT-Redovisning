@@ -54,7 +54,7 @@ final class BankingModule implements Module, ProvidesTodos
 
     public function description(): string
     {
-        return __('Koppla företagets bankkonton med BankID. Transaktioner och saldon hämtas automatiskt till bankavstämningen och inbetalningarna, i stället för att du laddar upp filer. NONOX kan bara läsa, aldrig betala.');
+        return __('Koppla företagets bankkonton med BankID. Transaktioner och saldon hämtas automatiskt till bankavstämningen och inbetalningarna, i stället för att du laddar upp filer. :program kan bara läsa, aldrig betala.', ['program' => config('app.brand_name', 'NONOX')]);
     }
 
     public function icon(): string
@@ -118,7 +118,7 @@ final class BankingModule implements Module, ProvidesTodos
 
         return BankDataProviders::isConfigured()
             ? ModuleCheck::allow()
-            : new ModuleCheck(blockers: [__('Bankkopplingen är inte inställd på den här installationen. Den som driftar NONOX behöver ett avtal med en leverantör av öppen bankdata.')]);
+            : new ModuleCheck(blockers: [__('Bankkopplingen är inte inställd på den här installationen. Den som driftar :program behöver ett avtal med en leverantör av öppen bankdata.', ['program' => config('app.brand_name', 'NONOX')])]);
     }
 
     public function canDisable(Company $company): ModuleCheck

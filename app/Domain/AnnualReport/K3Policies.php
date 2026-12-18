@@ -155,11 +155,11 @@ final class K3Policies
             null => null,
             'K3 23.37' => [
                 'rule' => 'K3 23.37',
-                'message' => (string) __('Ett byte från successiv vinstavräkning till färdigställandemetoden kräver särskilda skäl (K3 23.37). Det bytet stöds inte ännu i NONOX.'),
+                'message' => (string) __('Ett byte från successiv vinstavräkning till färdigställandemetoden kräver särskilda skäl (K3 23.37). Det bytet stöds inte ännu i :program.', ['program' => config('app.brand_name', 'NONOX')]),
             ],
             default => [
                 'rule' => 'K3 10.2',
-                'message' => (string) __('Principen ändras från föregående räkenskapsår. Ett byte av redovisningsprincip (K3 10.2) ska tillämpas retroaktivt, och det stöds inte ännu i NONOX.'),
+                'message' => (string) __('Principen ändras från föregående räkenskapsår. Ett byte av redovisningsprincip (K3 10.2) ska tillämpas retroaktivt, och det stöds inte ännu i :program.', ['program' => config('app.brand_name', 'NONOX')]),
             ],
         };
     }

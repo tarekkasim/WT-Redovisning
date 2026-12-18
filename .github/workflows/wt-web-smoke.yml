@@ -1,0 +1,112 @@
+name: WT web smoke
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/wt-web-smoke.yml'
+      - 'scripts/wt-web-smoke.mjs'
+      - 'resources/**'
+      - 'public/brand/**'
+      - 'app/**'
+      - 'config/**'
+      - 'database/**'
+      - 'routes/**'
+      - 'composer.lock'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Isolated WT browser preview
+    runs-on: ubuntu-24.04 # Playwright 1.58.2 does not support Ubuntu 26.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nonox_demo_wt_web
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: local
+      APP_NAME: WT Redovisning
+      WT_BRAND_NAME: WT Redovisning
+      APP_URL: http://127.0.0.1:8123
+      APP_DEBUG: 'false'
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: nonox_demo_wt_web
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      SESSION_SECURE_COOKIE: 'false'
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: log
+      ADMIN_EMAIL: demo@example.com
+      OTP_AUTOFILL: 'true'
+      PASSKEYS_SKIP_LOCALLY: 'true'
+      NONOX_LANDING_PAGE: 'false'
+      WT_PREVIEW_LANDING: 'true'
+      NONOX_HOSTED: 'false'
+      NONOX_GITHUB_REPOSITORY: tarekkasim/WT-Redovisning
+      NONOX_REGISTER_HASH_KEY: disposable-smoke-test-not-for-production
+      SKATTEVERKET_ENVIRONMENT: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, intl, bcmath
+          coverage: none
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci && npm run build
+      - name: Install browser test tooling (not an application dependency)
+        run: |
+          npm install --no-save --package-lock=false playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Initialise an empty runner-local database
+        run: |
+          test "$DB_HOST" = 127.0.0.1
+          test "$DB_DATABASE" = nonox_demo_wt_web
+          cp .env.example .env
+          DB_DATABASE=nonox_demo_wt_web php artisan key:generate
+          DB_DATABASE=nonox_demo_wt_web php artisan migrate --force
+          DB_DATABASE=nonox_demo_wt_web php artisan db:seed --class=DemoCompanySeeder --force
+      - name: Start loopback-only Laravel and run Chromium
+        run: |
+          cd public
+          DB_DATABASE=nonox_demo_wt_web php -S 127.0.0.1:8123 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php > "$RUNNER_TEMP/wt-web-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          cd ..
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8123/logga-in >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8123/logga-in >/dev/null
+          node scripts/wt-web-smoke.mjs
+      - name: Upload screenshots (synthetic data only)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wt-web-preview
+          path: wt-web-preview/*.png
+          if-no-files-found: warn
+          retention-days: 7

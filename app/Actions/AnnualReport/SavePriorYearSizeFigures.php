@@ -102,7 +102,7 @@ class SavePriorYearSizeFigures
             'balance_sheet_total' => ['required', 'string', 'max:30'],
             'net_turnover' => ['required', 'string', 'max:30'],
         ], [
-            'average_employees_fte.regex' => __('Ange det exakta medelantalet anställda med högst två decimaler, till exempel 3,4. Avrunda inte – NONOX avrundar själv.'),
+            'average_employees_fte.regex' => __('Ange det exakta medelantalet anställda med högst två decimaler, till exempel 3,4. Avrunda inte – :program avrundar själv.', ['program' => config('app.brand_name', 'NONOX')]),
         ], [
             'start_date' => __('räkenskapsårets första dag'),
             'end_date' => __('räkenskapsårets sista dag'),
@@ -149,7 +149,7 @@ class SavePriorYearSizeFigures
         $first = FiscalYear::query()->orderBy('start_date')->first();
 
         if ($first instanceof FiscalYear && ! $end->lessThan($first->start_date)) {
-            throw ValidationException::withMessages(['start_date' => __('Uppgifterna gäller bara räkenskapsår före företagets första räkenskapsår i NONOX, som börjar :date. Senare år läses ur bokföringen.', ['date' => $first->start_date->toDateString()])]);
+            throw ValidationException::withMessages(['start_date' => __('Uppgifterna gäller bara räkenskapsår före företagets första räkenskapsår i :program, som börjar :date. Senare år läses ur bokföringen.', ['program' => config('app.brand_name', 'NONOX'), 'date' => $first->start_date->toDateString()])]);
         }
 
         $overlap = PriorYearSizeFigure::query()

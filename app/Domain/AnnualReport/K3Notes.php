@@ -231,8 +231,8 @@ final class K3Notes
     {
         $refusal = match (true) {
             $this->fiscalYear->reporting_framework !== ReportingFramework::K3 => __('Noterna enligt K3 tas bara fram för ett räkenskapsår som följer K3. Räkenskapsåret :year följer :framework.', ['year' => $this->fiscalYear->label(), 'framework' => $this->fiscalYear->reporting_framework->value]),
-            $this->company->legal_form !== LegalForm::Ab => __('NONOX tar fram noterna enligt K3 för aktiebolag.'),
-            $this->size === K3SizeClass::Storre => __('NONOX tar ännu inte fram noterna för ett större företag (årsredovisningslagen 5 kap. 25–48 §§ och K3:s noter för större företag). Den delen kommer i ett senare steg (beslut S1-H1).'),
+            $this->company->legal_form !== LegalForm::Ab => __(':program tar fram noterna enligt K3 för aktiebolag.', ['program' => config('app.brand_name', 'NONOX')]),
+            $this->size === K3SizeClass::Storre => __(':program tar ännu inte fram noterna för ett större företag (årsredovisningslagen 5 kap. 25–48 §§ och K3:s noter för större företag). Den delen kommer i ett senare steg (beslut S1-H1).', ['program' => config('app.brand_name', 'NONOX')]),
             $this->size === K3SizeClass::Undetermined => __('Det går inte att avgöra om företaget är ett mindre eller ett större företag, och noterna skiljer sig åt. Besvara frågorna om företagets storlek under Bokslut → Regelverk först.'),
             default => null,
         };

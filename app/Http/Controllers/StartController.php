@@ -21,9 +21,11 @@ class StartController
 {
     public function __invoke(Request $request, SetupStatus $setup): View|RedirectResponse
     {
+        $wtBrand = config('app.brand_name') === 'WT Redovisning';
+
         // Signed-in users see the landing page too, with a way into the system instead of the sign-in link.
         if ($request->user() !== null) {
-            return config('app.landing.enabled')
+            return ! $wtBrand && config('app.landing.enabled')
                 ? view('start.landing', LandingPage::data())
                 : redirect()->route('dashboard');
         }
@@ -40,8 +42,12 @@ class StartController
             return view('start.setup');
         }
 
+        if ($wtBrand && config('app.wt_preview_landing')) {
+            return view('start.wt-landing');
+        }
+
         // A public installation shows its landing page from the start: signing in with a new address creates an account.
-        if (config('app.landing.enabled')) {
+        if (! $wtBrand && config('app.landing.enabled')) {
             return view('start.landing', LandingPage::data());
         }
 

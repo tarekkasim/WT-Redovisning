@@ -168,7 +168,7 @@ class AnnualReportPage extends Component
         $overrides->remove($this->user(), FiscalYear::query()->findOrFail($this->year), $key);
         $this->forgetK3Document();
         $this->version++;
-        $this->toast(__('Noten använder åter den text som NONOX tar fram.'));
+        $this->toast(__('Noten använder åter den text som :program tar fram.', ['program' => config('app.brand_name', 'NONOX')]));
     }
 
     public function save(SaveAnnualReport $save): void

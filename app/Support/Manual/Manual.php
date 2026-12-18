@@ -59,7 +59,7 @@ final class Manual
     /** The manual is public whenever the public pages are (config app.landing.enabled). */
     public static function enabled(): bool
     {
-        return (bool) config('app.landing.enabled');
+        return (bool) config('app.landing.enabled') && config('app.brand_name') !== 'WT Redovisning';
     }
 
     public static function path(): string
@@ -199,6 +199,25 @@ final class Manual
      */
     public static function helpUrl(?string $routeName, ?string $section = null): ?string
     {
+        if (config('app.brand_name') === 'WT Redovisning') {
+            $name = $routeName ?? '';
+            $topic = match (true) {
+                $section === 'personal' => 'min-sida',
+                str_starts_with($name, 'accounting.sieImports'), $name === 'accounting.fiscalYears.sie' => 'sie',
+                str_starts_with($name, 'accounting.reports'), $name === 'accounting.ledgers', str_starts_with($name, 'accounting.budgets'), str_starts_with($name, 'analysis.'), str_starts_with($name, 'group.'), str_starts_with($name, 'projects.') => 'rapporter',
+                str_starts_with($name, 'vat.') => 'moms',
+                str_starts_with($name, 'accounting.closing'), $name === 'accounting.projectWip', str_starts_with($name, 'accounting.annualReport'), str_starts_with($name, 'accounting.incomeTax'), str_starts_with($name, 'accounting.k10'), str_starts_with($name, 'accounting.fiscalYears') => 'bokslut',
+                str_starts_with($name, 'accounting.') => 'bokforing',
+                str_starts_with($name, 'invoicing.'), str_starts_with($name, 'payables.'), str_starts_with($name, 'pricing.') => 'fakturering',
+                str_starts_with($name, 'documents.'), str_starts_with($name, 'signing.') => 'dokument',
+                str_starts_with($name, 'payroll.') => 'lon',
+                str_starts_with($name, 'teams.'), str_starts_with($name, 'profile.'), str_starts_with($name, 'hq.') => 'installningar',
+                default => null,
+            };
+
+            return route('wt.help').($topic === null ? '' : '#'.$topic);
+        }
+
         if (! self::enabled()) {
             return null;
         }

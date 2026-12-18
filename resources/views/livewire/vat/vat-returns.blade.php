@@ -53,6 +53,7 @@
         </x-ui.card>
 
         @if($selected && $return)
+            <x-wt-report-print-mark />
             <x-ui.card :title="__('Momsdeklaration :period', ['period' => VatPeriods::label($selected['start'], $selected['end'])])">
                 <p class="text-sm text-gray-600">{{ $company->legal_name ?: $company->name }} · {{ $company->org_number }} · {{ $selected['start']->toDateString() }} – {{ $selected['end']->toDateString() }}</p>
 

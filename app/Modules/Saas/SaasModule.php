@@ -43,7 +43,7 @@ final class SaasModule implements IsNew, Module, ProvidesDeadlines
 
     public function name(): string
     {
-        return __('NONOX SaaS');
+        return __(':program SaaS', ['program' => config('app.brand_name', 'NONOX')]);
     }
 
     public function description(): string

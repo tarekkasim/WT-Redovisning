@@ -308,7 +308,7 @@ final class K3TransitionProposal
         }
 
         if (! in_array($company->legal_form, [LegalForm::Ab, LegalForm::EkonomiskForening], true)) {
-            $refusals[] = __('NONOX stöder övergången till K3 för aktiebolag och ekonomiska föreningar.');
+            $refusals[] = __(':program stöder övergången till K3 för aktiebolag och ekonomiska föreningar.', ['program' => config('app.brand_name', 'NONOX')]);
         }
 
         return $refusals;
@@ -711,7 +711,7 @@ final class K3TransitionProposal
         }
 
         if ($policies->value(K3PolicyKey::ComparativesRestatedAtTransition) === K3YesNo::Yes) {
-            $blockers[] = __('Omräknade jämförelsetal vid övergången stöds inte ännu i NONOX. Ett mindre företag får låta bli att räkna om dem och i stället upplysa om den bristande jämförbarheten (K3 punkt 35.7, årsredovisningslagen 3 kap. 5 § fjärde stycket).');
+            $blockers[] = __('Omräknade jämförelsetal vid övergången stöds inte ännu i :program. Ett mindre företag får låta bli att räkna om dem och i stället upplysa om den bristande jämförbarheten (K3 punkt 35.7, årsredovisningslagen 3 kap. 5 § fjärde stycket).', ['program' => config('app.brand_name', 'NONOX')]);
         }
 
         if ($policies->chapter35Allowed() === false) {

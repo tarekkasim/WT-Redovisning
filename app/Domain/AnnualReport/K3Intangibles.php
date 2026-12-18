@@ -17,7 +17,7 @@ enum K3Intangibles: string implements K3PolicyValue
     {
         return match ($this) {
             self::Expense => null,
-            self::Capitalise => (string) __('NONOX stöder bara kostnadsföringsmodellen för utgifter för eget utvecklingsarbete (K3 18.7). Aktiveringsmodellen, med fond för utvecklingsutgifter, stöds inte.'),
+            self::Capitalise => (string) __(':program stöder bara kostnadsföringsmodellen för utgifter för eget utvecklingsarbete (K3 18.7). Aktiveringsmodellen, med fond för utvecklingsutgifter, stöds inte.', ['program' => config('app.brand_name', 'NONOX')]),
         };
     }
 }

@@ -1,5 +1,10 @@
 {{-- The dark sidebar: the company card with the company menu, the main navigation, and the user at the bottom. --}}
 <div class="flex h-full flex-col gap-6 overflow-y-auto px-4 py-5">
+    @if($currentCompany && config('app.brand_name') === 'WT Redovisning')
+        <a href="{{ route('dashboard') }}" class="flex items-center px-2 text-white" data-wt-sidebar-brand>
+            <x-application-mark :dark="true" />
+        </a>
+    @endif
     @if($firmBrand)
         {{-- The accounting firm the company works with, in its own logo (ADR-030). --}}
         <div class="-mb-3 rounded-2xl bg-white px-4 py-3" data-firm-brand>
@@ -61,7 +66,7 @@
             </x-slot>
         </x-dropdown>
     @else
-        <a href="{{ route('dashboard') }}" class="px-2"><x-application-mark class="h-7 w-auto brightness-0 invert" /></a>
+        <a href="{{ route('dashboard') }}" class="px-2 text-white"><x-application-mark :dark="true" :class="config('app.brand_name') === 'WT Redovisning' ? 'h-7 w-auto' : 'h-7 w-auto brightness-0 invert'" /></a>
     @endif
 
     {{-- The sections, and under the open one its pages (App\Support\Navigation). --}}

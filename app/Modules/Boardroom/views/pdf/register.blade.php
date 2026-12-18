@@ -90,6 +90,6 @@
             @endforeach
         </p>
     @endif
-    <p class="muted">{{ __('Aktieboken förs i NONOX med automatiserad behandling. Varje ändring är en egen händelse med datum som inte kan ändras i efterhand. Utskriven :time av :user.', ['time' => $createdAt->format('Y-m-d H:i'), 'user' => $user->name]) }}</p>
+    <p class="muted">{{ __('Aktieboken förs i :program med automatiserad behandling. Varje ändring är en egen händelse med datum som inte kan ändras i efterhand. Utskriven :time av :user.', ['program' => config('app.brand_name', 'NONOX'), 'time' => $createdAt->format('Y-m-d H:i'), 'user' => $user->name]) }}</p>
 </body>
 </html>

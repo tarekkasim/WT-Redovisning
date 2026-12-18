@@ -33,7 +33,7 @@ class AiModule implements Module
 
     public function name(): string
     {
-        return __('NONOX AI');
+        return __(':program AI', ['program' => config('app.brand_name', 'NONOX')]);
     }
 
     public function description(): string

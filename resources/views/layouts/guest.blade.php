@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if(config('app.brand_name') === 'WT Redovisning') data-wt-brand @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +20,7 @@
             {{ $slot }}
         </main>
 
-        <p class="pb-6 text-center text-xs tabular-nums text-gray-500">{{ config('app.brand_name', 'NONOX') }} {{ App\Support\Build\BuildInfo::line() }}</p>
+        <p class="pb-6 text-center text-xs tabular-nums text-gray-500">{{ config('app.brand_name', 'NONOX') }} {{ App\Support\Build\BuildInfo::line() }}@if(config('app.brand_name') === 'WT Redovisning') · <a class="underline" href="https://github.com/tarekkasim/WT-Redovisning">{{ __('Källkod') }}</a>@endif</p>
 
         @livewireScripts
         @include('start.partials.cookie-banner')

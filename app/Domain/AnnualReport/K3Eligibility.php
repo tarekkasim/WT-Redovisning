@@ -83,7 +83,7 @@ final class K3Eligibility
 
         if (! in_array($legalForm, [LegalForm::Ab, LegalForm::EkonomiskForening], true)) {
             // TODO(legal-verify): which of K2 1.1A–1.1C apply to a handelsbolag, kommanditbolag, stiftelse or ideell förening that prepares an annual report.
-            return $this->result(K3EligibilityStatus::NotAssessed, __('NONOX bedömer K2 punkt 1.1–1.1C bara för aktiebolag och ekonomiska föreningar. Företagsformen är :form; villkoren visas när regelverket väljs.', ['form' => mb_strtolower($legalForm->label())]));
+            return $this->result(K3EligibilityStatus::NotAssessed, __(':program bedömer K2 punkt 1.1–1.1C bara för aktiebolag och ekonomiska föreningar. Företagsformen är :form; villkoren visas när regelverket väljs.', ['program' => config('app.brand_name', 'NONOX'), 'form' => mb_strtolower($legalForm->label())]));
         }
 
         $earliest = FiscalYear::query()->orderBy('start_date')->first();
@@ -113,7 +113,7 @@ final class K3Eligibility
                 return $this->result(K3EligibilityStatus::K3Required, __('Företaget är ett större företag och ska tillämpa K3.'), $size, null, null, $missingSizeYear, $firstYearStart);
             }
 
-            return $this->result(K3EligibilityStatus::NotAssessed, __('K2 punkt 1.1A–1.1C i lydelsen enligt BFNAR 2025:2 gäller räkenskapsår som börjar efter den 31 december 2025. För ett tidigare räkenskapsår gäller en äldre lydelse, som NONOX inte bedömer; det gör en människa.'), $size, null, null, $missingSizeYear, $firstYearStart);
+            return $this->result(K3EligibilityStatus::NotAssessed, __('K2 punkt 1.1A–1.1C i lydelsen enligt BFNAR 2025:2 gäller räkenskapsår som börjar efter den 31 december 2025. För ett tidigare räkenskapsår gäller en äldre lydelse, som :program inte bedömer; det gör en människa.', ['program' => config('app.brand_name', 'NONOX')]), $size, null, null, $missingSizeYear, $firstYearStart);
         }
 
         $exception = $contradiction !== null
@@ -178,7 +178,7 @@ final class K3Eligibility
 
         $isParent = CorporateGroup::query()->where('parent_company_id', $this->company->id)->exists();
         $groupHint = $isParent
-            ? (string) __('Företaget är moderföretag i en koncern som är registrerad i NONOX. Om koncernen är större eller om företaget upprättar koncernredovisning avgör ni.')
+            ? (string) __('Företaget är moderföretag i en koncern som är registrerad i :program. Om koncernen är större eller om företaget upprättar koncernredovisning avgör ni.', ['program' => config('app.brand_name', 'NONOX')])
             : null;
 
         $this->ask(K3EligibilityQuestion::ParentLargerGroup, hint: $groupHint);
@@ -238,8 +238,8 @@ final class K3Eligibility
             $previousFramework = $this->previousFramework ?? $previous->reporting_framework;
             $previousK2 = $previousFramework === ReportingFramework::K2;
             $this->fact('k2_1_1c_prev', K3EligibilityQuestion::PreviousYearK2->rule(), K3EligibilityQuestion::PreviousYearK2->label(), $previousK2
-                ? __('Räkenskapsåret :year har K2 i NONOX.', ['year' => $previous->label()])
-                : __('Räkenskapsåret :year har :framework i NONOX, inte K2. Undantaget i punkt 1.1C andra stycket gäller bara ett företag som tillämpade K2 föregående år.', ['year' => $previous->label(), 'framework' => $previousFramework->value]), $previousK2 ? 'applies' : 'not');
+                ? __('Räkenskapsåret :year har K2 i :program.', ['program' => config('app.brand_name', 'NONOX'), 'year' => $previous->label()])
+                : __('Räkenskapsåret :year har :framework i :program, inte K2. Undantaget i punkt 1.1C andra stycket gäller bara ett företag som tillämpade K2 föregående år.', ['program' => config('app.brand_name', 'NONOX'), 'year' => $previous->label(), 'framework' => $previousFramework->value]), $previousK2 ? 'applies' : 'not');
         } else {
             $previousK2 = $this->ask(K3EligibilityQuestion::PreviousYearK2, required: false);
         }
@@ -319,7 +319,7 @@ final class K3Eligibility
             ->first();
 
         if (! $assessment instanceof FiscalYear) {
-            $answer = $this->ask(K3EligibilityQuestion::BuildingRevenue, required: false, hint: __('Det senaste räkenskapsåret med en färdigställd årsredovisning finns inte i NONOX, så bedömningen görs av er. Intäkter från uthyrning av bostäder eller lokaler och från rumsuthyrning i hotell räknas; en byggnad för tillverkning, varuförsäljning eller enbart tjänster (till exempel en restaurang) gör det inte (BFN:s kommentar till punkt 1.1B b).'));
+            $answer = $this->ask(K3EligibilityQuestion::BuildingRevenue, required: false, hint: __('Det senaste räkenskapsåret med en färdigställd årsredovisning finns inte i :program, så bedömningen görs av er. Intäkter från uthyrning av bostäder eller lokaler och från rumsuthyrning i hotell räknas; en byggnad för tillverkning, varuförsäljning eller enbart tjänster (till exempel en restaurang) gör det inte (BFN:s kommentar till punkt 1.1B b).', ['program' => config('app.brand_name', 'NONOX')]));
 
             return [$answer, null, $answer === null ? self::missingText(K3EligibilityQuestion::BuildingRevenue) : null];
         }
@@ -345,7 +345,7 @@ final class K3Eligibility
         $building = ['year' => $assessment->label(), 'accounts' => $rows, 'net_sales_ore' => $netSales, 'building_ore' => $buildingOre, 'threshold_bp' => $threshold, 'applies' => $applies, 'classified' => $classified];
 
         $text = (string) match (true) {
-            ! $classified => __('Markera de intäktskonton för :year som byggnaderna genererar, till exempel hyror och rumsuthyrning. NONOX gissar inte vilka intäkter som kommer från en byggnad.', ['year' => $assessment->label()]),
+            ! $classified => __('Markera de intäktskonton för :year som byggnaderna genererar, till exempel hyror och rumsuthyrning. :program gissar inte vilka intäkter som kommer från en byggnad.', ['program' => config('app.brand_name', 'NONOX'), 'year' => $assessment->label()]),
             $netSales <= 0 => __('Nettoomsättningen för :year är noll eller negativ, så andelen kan inte räknas ut.', ['year' => $assessment->label()]),
             $applies === true => __('Enligt er klassificering genererar byggnaderna :share procent av nettoomsättningen :year, minst 75 procent.', ['share' => self::percent($buildingOre, $netSales), 'year' => $assessment->label()]),
             default => __('Enligt er klassificering genererar byggnaderna :share procent av nettoomsättningen :year, mindre än 75 procent.', ['share' => self::percent($buildingOre, $netSales), 'year' => $assessment->label()]),
@@ -367,7 +367,7 @@ final class K3Eligibility
     /** The K2 1.1B a text and what NONOX shows about deferred tax (human decision H2, option a). */
     public static function deferredTaxInfo(): string
     {
-        return __('K2 punkt 1.1B a: ”Företag som har skatt som är väsentlig och som beror på att tillgångars redovisade värde är högre än tillgångars skattemässiga värde eller på att avsättningars eller skulders redovisade värde är lägre än avsättningars och skulders skattemässiga värde (uppskjuten skatteskuld).” BFN:s kommentar: ”Skillnader som redovisas som obeskattade reserver, t.ex. överavskrivningar på inventarier, ska inte tas med vid bedömningen.” NONOX räknar ännu inte fram den uppskjutna skatten; när beräkningen finns visas beloppet här, bara som information. Om skulden är väsentlig bedömer ni – NONOX föreslår aldrig något svar.');
+        return __('K2 punkt 1.1B a: ”Företag som har skatt som är väsentlig och som beror på att tillgångars redovisade värde är högre än tillgångars skattemässiga värde eller på att avsättningars eller skulders redovisade värde är lägre än avsättningars och skulders skattemässiga värde (uppskjuten skatteskuld).” BFN:s kommentar: ”Skillnader som redovisas som obeskattade reserver, t.ex. överavskrivningar på inventarier, ska inte tas med vid bedömningen.” :program räknar ännu inte fram den uppskjutna skatten; när beräkningen finns visas beloppet här, bara som information. Om skulden är väsentlig bedömer ni – :program föreslår aldrig något svar.', ['program' => config('app.brand_name', 'NONOX')]);
     }
 
     private function status(K3SizeClassification $size): K3EligibilityStatus
@@ -388,7 +388,7 @@ final class K3Eligibility
         return match ($this->status($size)) {
             K3EligibilityStatus::K3Required => __('Företaget ska tillämpa K3 för räkenskapsåret :year.', ['year' => $this->fiscalYear->label()]),
             K3EligibilityStatus::K2Allowed => __('Enligt uppgifterna och era svar får företaget välja K2 för räkenskapsåret :year. K3 får alltid väljas.', ['year' => $this->fiscalYear->label()]),
-            default => __('Svara på frågorna och fyll i det som saknas, så visar NONOX om företaget får välja K2 för :year.', ['year' => $this->fiscalYear->label()]),
+            default => __('Svara på frågorna och fyll i det som saknas, så visar :program om företaget får välja K2 för :year.', ['program' => config('app.brand_name', 'NONOX'), 'year' => $this->fiscalYear->label()]),
         };
     }
 

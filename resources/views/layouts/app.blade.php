@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if(config('app.brand_name') === 'WT Redovisning') data-wt-brand @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -69,7 +69,7 @@
             </main>
 
             {{-- For support: which version and build the user is on. --}}
-            <footer class="px-4 py-8 text-xs tabular-nums text-gray-500 sm:px-6 lg:px-10">{{ config('app.brand_name', 'NONOX') }} {{ App\Support\Build\BuildInfo::line() }}</footer>
+            <footer class="px-4 py-8 text-xs tabular-nums text-gray-500 sm:px-6 lg:px-10">{{ config('app.brand_name', 'NONOX') }} {{ App\Support\Build\BuildInfo::line() }}@if(config('app.brand_name') === 'WT Redovisning') · <a class="underline" href="https://github.com/tarekkasim/WT-Redovisning">{{ __('Källkod') }}</a>@endif</footer>
         </div>
 
         @stack('modals')

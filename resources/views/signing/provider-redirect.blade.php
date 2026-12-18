@@ -12,7 +12,7 @@
             <p class="mt-3 text-gray-700">{{ __('Där loggar du in och skriver under dokumentet med ditt eget certifikat. Sedan kommer du tillbaka hit.') }}</p>
             <a href="{{ $url }}" rel="noreferrer" class="mt-5 inline-flex min-h-12 items-center justify-center rounded-lg bg-ink px-5 text-base font-semibold text-white">{{ __('Fortsätt till :provider', ['provider' => $provider]) }}</a>
         </div>
-        <p class="mt-8 text-center text-xs text-gray-600">NONOX</p>
+        <p class="mt-8 text-center text-xs text-gray-600">{{ config('app.brand_name', 'NONOX') }}</p>
     </main>
 </body>
 </html>

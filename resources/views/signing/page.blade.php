@@ -254,7 +254,7 @@
             </form>
         </details>
 
-        <p class="mt-8 text-center text-xs text-gray-600">{{ ($provider ?? null) ? __('Skickat av :company med NONOX. Underskriften görs hos :provider.', ['company' => $companyName, 'provider' => $provider['name']]) : __('Skickat av :company med NONOX. En enkel elektronisk underskrift.', ['company' => $companyName]) }}</p>
+        <p class="mt-8 text-center text-xs text-gray-600">{{ ($provider ?? null) ? __('Skickat av :company med :program. Underskriften görs hos :provider.', ['program' => config('app.brand_name', 'NONOX'), 'company' => $companyName, 'provider' => $provider['name']]) : __('Skickat av :company med :program. En enkel elektronisk underskrift.', ['program' => config('app.brand_name', 'NONOX'), 'company' => $companyName]) }}</p>
     </main>
 </body>
 </html>

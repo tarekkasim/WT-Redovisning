@@ -57,7 +57,7 @@ final class Guide
     /** Public whenever the public pages are; a signed-in user can always read it. */
     public static function enabled(): bool
     {
-        return (bool) config('app.landing.enabled');
+        return (bool) config('app.landing.enabled') && config('app.brand_name') !== 'WT Redovisning';
     }
 
     public static function path(): string

@@ -51,7 +51,7 @@
                 : __('Personuppgiftsansvarig är :controller, som har angett din e-postadress (och eventuellt ditt namn) för att du ska få en kopia av dokumentet. Uppgifterna används bara för att skicka kopian och sparas så länge dokumentet sparas. Du har rätt att begära tillgång, rättelse och i vissa fall radering eller begränsning, och att klaga hos Integritetsskyddsmyndigheten (IMY).', ['controller' => $controller]) }}</p>
         @endif
         <p>{{ __('Med vänliga hälsningar') }}<br>{{ $companyName }}</p>
-        <p style="font-size: 12px; color: #616e7c; border-top: 1px solid #e4e7eb; padding-top: 12px;">{{ __('Mejlet skickades av :company genom NONOX.', ['company' => $companyName]) }}</p>
+        <p style="font-size: 12px; color: #616e7c; border-top: 1px solid #e4e7eb; padding-top: 12px;">{{ __('Mejlet skickades av :company genom :program.', ['program' => config('app.brand_name', 'NONOX'), 'company' => $companyName]) }}</p>
     </div>
 </body>
 </html>

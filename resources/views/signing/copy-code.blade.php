@@ -17,7 +17,7 @@
                 @if($locked)
                     <p class="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800 ring-1 ring-red-200" role="alert" data-testid="download-code-locked">{{ __('För många felaktiga försök. Be avsändaren skicka en ny länk.') }}</p>
                 @elseif($testCompany)
-                    <p class="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200" role="status">{{ __('Det här är ett testföretag i NONOX. Testföretag skickar inga mejl, så ingen kod kan skickas.') }}</p>
+                    <p class="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200" role="status">{{ __('Det här är ett testföretag i :program. Testföretag skickar inga mejl, så ingen kod kan skickas.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
                 @elseif(! $codeSent)
                     <form method="POST" action="{{ route('signing.copy.code', ['token' => $token]) }}" class="mt-6" data-once-form>
                         @csrf

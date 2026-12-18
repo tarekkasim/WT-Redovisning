@@ -2,6 +2,10 @@
 <!doctype html>
 <html lang="sv">
 <body style="font-family: -apple-system, 'Segoe UI', sans-serif; color: #1f2933; line-height: 1.5;">
+    @if(config('app.brand_name') === 'WT Redovisning')
+        <div style="max-width: 600px; margin: 0 auto; padding: 24px; border-top: 4px solid {{ App\Support\Branding\Brand::for($company)->accentText() }};">
+        <p style="font-size: 20px; font-weight: 700; margin: 0 0 24px;">{{ $company_name }}</p>
+    @endif
     <p>{{ __('Hej!') }}</p>
     @if($invoice->isCredit())
         <p>{{ __('Här kommer kreditfaktura :number från :company. Den finns som PDF i det här mejlet.', ['number' => $invoice->number, 'company' => $company_name]) }}</p>
@@ -13,5 +17,8 @@
         </p>
     @endif
     <p>{{ __('Med vänliga hälsningar') }}<br>{{ $company_name }}</p>
+    @if(config('app.brand_name') === 'WT Redovisning')
+        </div>
+    @endif
 </body>
 </html>

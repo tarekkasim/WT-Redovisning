@@ -75,6 +75,11 @@ use Laravel\Jetstream\Http\Controllers\Livewire\UserProfileController;
  */
 
 Route::get('/', StartController::class)->name('start');
+Route::get('/hjalp', function () {
+    abort_unless(config('app.brand_name') === 'WT Redovisning', 404);
+
+    return view('start.wt-help');
+})->middleware('auth')->name('wt.help');
 // Runs pending migrations from the start page, only locally and from the same computer (RunMigrationsController).
 Route::post('/start/uppdatera-databasen', RunMigrationsController::class)->name('setup.migrate');
 Route::get('/flytta-hit', MigrationGuideController::class)->name('migrationGuide');
@@ -105,8 +110,10 @@ Route::get('/sakerhet', SecurityPageController::class)->name('security');
 Route::get('/sakerhetspolicy', LegalPageController::class)->defaults('document', 'securityPolicy')->name('security.policy');
 Route::get('/status', [StatusPageController::class, 'status'])->name('status');
 Route::get('/.well-known/security.txt', [StatusPageController::class, 'securityTxt'])->name('security.txt');
-Route::get('/security.txt', [StatusPageController::class, 'legacySecurityTxt']);
-Route::get('/cookies', fn () => view('start.cookies', LandingPage::data()))->name('cookies');
+Route::get('/security.txt', [StatusPageController::class, 'legacySecurityTxt'])->name('security.legacy');
+Route::get('/cookies', fn () => config('app.brand_name') === 'WT Redovisning'
+    ? view('start.wt-cookies')
+    : view('start.cookies', LandingPage::data()))->name('cookies');
 // What has shipped and what is coming, for people who never open the code repository. The feed keeps the .xml ending feed readers expect.
 Route::get('/andringslogg', [ChangelogController::class, 'index'])->name('changelog');
 Route::get('/andringslogg/rss.xml', [ChangelogController::class, 'feed'])->name('changelog.feed');

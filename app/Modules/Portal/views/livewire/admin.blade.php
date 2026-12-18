@@ -61,7 +61,7 @@
         <form wire:submit="saveSettings" class="mt-4 grid gap-4 sm:grid-cols-2">
             <label class="flex items-start gap-3 text-sm sm:col-span-2">
                 <input type="checkbox" wire:model="showPoweredBy" class="mt-0.5 rounded border-gray-400" @disabled(! $canManage)>
-                <span>{{ __('Visa ”Kundportalen drivs med NONOX” längst ned i kundportalen') }}</span>
+                <span>{{ __('Visa ”Kundportalen drivs med :program” längst ned i kundportalen', ['program' => config('app.brand_name', 'NONOX')]) }}</span>
             </label>
             <x-ui.field for="portal-history" :label="__('Visa fakturor från de senaste (månader)')" error="history_months">
                 <input id="portal-history" type="number" min="3" max="120" class="{{ $input }} mt-1" wire:model="historyMonths" @disabled(! $canManage)>

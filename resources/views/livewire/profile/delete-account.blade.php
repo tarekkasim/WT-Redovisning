@@ -1,6 +1,6 @@
 <x-action-section>
     <x-slot name="title">{{ __('Radera mitt konto') }}</x-slot>
-    <x-slot name="description">{{ __('Ta bort ditt konto och dina uppgifter i NONOX.') }}</x-slot>
+    <x-slot name="description">{{ __('Ta bort ditt konto och dina uppgifter i :program.', ['program' => config('app.brand_name', 'NONOX')]) }}</x-slot>
     <x-slot name="content">
         <div class="max-w-xl space-y-3 text-sm text-gray-600">
             <p>{{ __('Ditt namn, din e-postadress, dina inloggningar och dina medlemskap i företag tas bort, och du kan inte logga in med kontot igen.') }}</p>

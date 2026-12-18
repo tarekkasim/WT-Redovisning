@@ -26,23 +26,23 @@
     @if($active)
         <dl class="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[12rem_1fr]" data-testid="signing-seal-active">
             <dt class="text-gray-600">{{ __('Företagets eget certifikat') }}</dt><dd class="text-gray-900 break-words">{{ $active->subject }}</dd>
-            <dt class="text-gray-600">{{ __('Utfärdare') }}</dt><dd class="text-gray-900 break-words">{{ $active->self_signed ? __('Självsignerat certifikat – namnet är inte kontrollerat') : $active->issuer.' ('.__('inte kontrollerat av NONOX').')' }}</dd>
+            <dt class="text-gray-600">{{ __('Utfärdare') }}</dt><dd class="text-gray-900 break-words">{{ $active->self_signed ? __('Självsignerat certifikat – namnet är inte kontrollerat') : $active->issuer.' ('.__('inte kontrollerat av :program', ['program' => config('app.brand_name', 'NONOX')]).')' }}</dd>
             <dt class="text-gray-600">{{ __('Giltigt') }}</dt><dd class="tabular-nums text-gray-900">{{ $date($active->not_before) }} – {{ $date($active->not_after) }}</dd>
             <dt class="text-gray-600">{{ __('Fingeravtryck (SHA-256)') }}</dt><dd class="font-mono text-xs break-all text-gray-900">{{ $active->fingerprint_sha256 }}</dd>
         </dl>
         @if($nameMismatch)
-            <p class="mt-2 text-sm font-semibold text-gray-900" role="status" data-testid="signing-seal-name-warning">{{ __('Namnet i certifikatet stämmer inte med företagets namn eller organisationsnummer. Den som öppnar dokumentet ser namnet i certifikatet, och NONOX kontrollerar inte vem som står bakom det. Kontrollera att det är företagets eget certifikat.') }}</p>
+            <p class="mt-2 text-sm font-semibold text-gray-900" role="status" data-testid="signing-seal-name-warning">{{ __('Namnet i certifikatet stämmer inte med företagets namn eller organisationsnummer. Den som öppnar dokumentet ser namnet i certifikatet, och :program kontrollerar inte vem som står bakom det. Kontrollera att det är företagets eget certifikat.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
         @endif
         @if($active->isExpired())
             <p class="mt-2 text-sm font-semibold text-red-700" role="status">{{ __('Certifikatet har gått ut. Dokumenten förseglas med installationens certifikat tills du laddar upp ett nytt.') }}</p>
         @elseif($active->expiresSoon())
             <p class="mt-2 text-sm font-semibold text-gray-900" role="status">{{ __('Certifikatet går snart ut. Ladda upp ett nytt före :date.', ['date' => $date($active->not_after)]) }}</p>
         @endif
-        <button type="button" class="mt-3 min-h-11 text-sm text-gray-700 underline sm:min-h-0" wire:click="retire({{ $active->id }})" wire:confirm="{{ __('Sluta använda företagets certifikat? Nyckeln tas bort från NONOX och kan inte användas igen. Dokument som signeras därefter förseglas med installationens certifikat, om det finns.') }}" data-testid="signing-seal-retire">{{ __('Sluta använda certifikatet') }}</button>
+        <button type="button" class="mt-3 min-h-11 text-sm text-gray-700 underline sm:min-h-0" wire:click="retire({{ $active->id }})" wire:confirm="{{ __('Sluta använda företagets certifikat? Nyckeln tas bort från :program och kan inte användas igen. Dokument som signeras därefter förseglas med installationens certifikat, om det finns.', ['program' => config('app.brand_name', 'NONOX')]) }}" data-testid="signing-seal-retire">{{ __('Sluta använda certifikatet') }}</button>
     @elseif($instance)
         <dl class="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[12rem_1fr]" data-testid="signing-seal-instance">
             <dt class="text-gray-600">{{ __('Installationens certifikat') }}</dt><dd class="text-gray-900 break-words">{{ $instance->subject }}</dd>
-            <dt class="text-gray-600">{{ __('Utfärdare') }}</dt><dd class="text-gray-900">{{ $instance->selfSigned ? __('Självsignerat certifikat – namnet är inte kontrollerat') : $instance->issuer.' ('.__('inte kontrollerat av NONOX').')' }}</dd>
+            <dt class="text-gray-600">{{ __('Utfärdare') }}</dt><dd class="text-gray-900">{{ $instance->selfSigned ? __('Självsignerat certifikat – namnet är inte kontrollerat') : $instance->issuer.' ('.__('inte kontrollerat av :program', ['program' => config('app.brand_name', 'NONOX')]).')' }}</dd>
             <dt class="text-gray-600">{{ __('Giltigt till') }}</dt><dd class="tabular-nums text-gray-900">{{ $date($instance->notAfter) }}</dd>
         </dl>
         @if($instance->selfSigned)
@@ -54,7 +54,7 @@
 
     <form wire:submit="upload" class="mt-6 space-y-3" data-testid="signing-seal-upload">
         <h3 class="text-sm font-semibold text-gray-900">{{ $active ? __('Byt till ett nytt certifikat') : __('Ladda upp företagets eget certifikat') }}</h3>
-        <p class="text-sm text-gray-600">{{ __('Ett förseglingscertifikat för en organisation (en elektronisk stämpel), som PKCS#12-fil (.p12 eller .pfx) med den privata nyckeln. NONOX sparar det krypterat och visar aldrig nyckeln eller lösenordet igen.') }}</p>
+        <p class="text-sm text-gray-600">{{ __('Ett förseglingscertifikat för en organisation (en elektronisk stämpel), som PKCS#12-fil (.p12 eller .pfx) med den privata nyckeln. :program sparar det krypterat och visar aldrig nyckeln eller lösenordet igen.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
         <x-ui.field for="signing-seal-file" :label="__('Certifikatfil (.p12 eller .pfx)')" error="certificate" :hint="__('Högst :max kB.', ['max' => $maxKilobytes])">
             <input id="signing-seal-file" type="file" accept=".p12,.pfx,application/x-pkcs12" wire:model="certificate" class="mt-1 block text-sm">
         </x-ui.field>

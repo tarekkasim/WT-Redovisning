@@ -95,7 +95,7 @@
                     @if($ixbrl)
                         <div class="space-y-2 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
                             <a href="{{ route('accounting.annualReport.ixbrl', $fiscalYear) }}" class="text-sm font-medium text-accent-700 hover:underline">{{ __('Ladda ner som iXBRL (Beta)') }}</a>
-                            <p class="text-xs text-gray-500">{{ __('Samma årsredovisning som PDF:en, som en fil avsedd för digital inlämning till Bolagsverket. NONOX lämnar inte in filen åt dig än, och fastställelseintyget skrivs under hos Bolagsverket, inte i NONOX. Går en rad inte att märka upp får du veta vilken.') }}</p>
+                            <p class="text-xs text-gray-500">{{ __('Samma årsredovisning som PDF:en, som en fil avsedd för digital inlämning till Bolagsverket. :program lämnar inte in filen åt dig än, och fastställelseintyget skrivs under hos Bolagsverket, inte i :program. Går en rad inte att märka upp får du veta vilken.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
                         </div>
                     @endif
                 </form>

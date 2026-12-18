@@ -7,7 +7,7 @@
         <div class="min-w-0 flex-1 basis-64">
             <label for="overview_search" class="block text-sm font-medium text-gray-700">{{ __('Sök i rubriken') }}</label>
             <input id="overview_search" type="search" class="{{ $input }} mt-1" wire:model.live.debounce.400ms="search">
-            <p class="mt-1 text-xs text-gray-500">{{ __('Sökningen läser inte krypterade rubriker, som personaldokument och dokument för NONOX Avtal.') }}</p>
+            <p class="mt-1 text-xs text-gray-500">{{ __('Sökningen läser inte krypterade rubriker, som personaldokument och dokument för :program Avtal.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
         </div>
         <div>
             <label for="overview_source" class="block text-sm font-medium text-gray-700">{{ __('Källa') }}</label>
@@ -22,7 +22,7 @@
 
     @if($documents->isEmpty())
         <x-ui.empty-state :title="$filtered ? __('Inga dokument matchar') : __('Inga dokument ännu')">
-            {{ $filtered ? __('Prova ett annat ord eller en annan källa.') : __('Här samlas företagets dokument och filerna i övriga delar av NONOX så snart det finns några.') }}
+            {{ $filtered ? __('Prova ett annat ord eller en annan källa.') : __('Här samlas företagets dokument och filerna i övriga delar av :program så snart det finns några.', ['program' => config('app.brand_name', 'NONOX')]) }}
         </x-ui.empty-state>
     @else
         <div class="overflow-x-auto rounded-3xl bg-white shadow-xs ring-1 ring-stone-200">

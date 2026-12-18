@@ -152,7 +152,7 @@ final class BoardroomModule implements IsNew, Module, OfferedTo, ProvidesDeadlin
         }
 
         if (! EventHash::hasKey()) {
-            $check = $check->withBlocker(__('Nyckeln till aktiebokens hashkedja saknas på servern. Den som driftar NONOX kör php artisan share-register:hash-key --write en gång.'));
+            $check = $check->withBlocker(__('Nyckeln till aktiebokens hashkedja saknas på servern. Den som driftar :program kör php artisan share-register:hash-key --write en gång.', ['program' => config('app.brand_name', 'NONOX')]));
         }
 
         return $check;

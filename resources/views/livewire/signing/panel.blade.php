@@ -36,7 +36,7 @@
                                     </select>
                                 </x-ui.field>
                                 @if(($signer['verification'] ?? 'NONE') === 'ACCESS_CODE')
-                                    <x-ui.field for="signer-access-{{ $index }}" :label="__('Åtkomstkod')" error="signers.{{ $index }}.access_code" :hint="__('Minst 6 tecken, eller 8 om koden bara har siffror. Använd inte personnummer, telefonnummer eller annat som går att ta reda på. Lämna koden till undertecknaren på annat sätt, till exempel per telefon; NONOX skickar den aldrig.')">
+                                    <x-ui.field for="signer-access-{{ $index }}" :label="__('Åtkomstkod')" error="signers.{{ $index }}.access_code" :hint="__('Minst 6 tecken, eller 8 om koden bara har siffror. Använd inte personnummer, telefonnummer eller annat som går att ta reda på. Lämna koden till undertecknaren på annat sätt, till exempel per telefon; :program skickar den aldrig.', ['program' => config('app.brand_name', 'NONOX')])">
                                         <div class="mt-1 flex gap-2">
                                             <input id="signer-access-{{ $index }}" type="text" class="{{ $input }}" wire:model="signers.{{ $index }}.access_code" autocomplete="off" maxlength="64" required>
                                             <button type="button" class="min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium ring-1 ring-gray-300 hover:bg-gray-50 sm:min-h-0" wire:click="suggestSignerCode({{ $index }})">{{ __('Föreslå kod') }}</button>
@@ -148,7 +148,7 @@
                 </select>
             </x-ui.field>
             @if($verification === 'ACCESS_CODE')
-                <x-ui.field for="signing-access-code" :label="__('Åtkomstkod')" error="access_code" :hint="__('Minst 6 tecken, eller 8 om koden bara har siffror. Använd inte personnummer, telefonnummer eller annat som går att ta reda på. Lämna koden till undertecknaren på annat sätt, till exempel per telefon; NONOX skickar den aldrig.')">
+                <x-ui.field for="signing-access-code" :label="__('Åtkomstkod')" error="access_code" :hint="__('Minst 6 tecken, eller 8 om koden bara har siffror. Använd inte personnummer, telefonnummer eller annat som går att ta reda på. Lämna koden till undertecknaren på annat sätt, till exempel per telefon; :program skickar den aldrig.', ['program' => config('app.brand_name', 'NONOX')])">
                     <div class="mt-1 flex gap-2">
                         <input id="signing-access-code" type="text" class="{{ $input }}" wire:model="accessCode" autocomplete="off" maxlength="64" required>
                         <button type="button" class="min-h-11 shrink-0 rounded-lg px-3 text-sm font-medium ring-1 ring-gray-300 hover:bg-gray-50 sm:min-h-0" wire:click="suggestCode">{{ __('Föreslå kod') }}</button>
@@ -315,7 +315,7 @@
                             @php($chainBroken = $chainCheck !== null && isset($chainCheck['broken'][$envelope->id]))
                             <p class="mt-1 text-xs {{ $chainBroken ? 'font-semibold text-red-700' : 'text-gray-600' }}" data-testid="signing-chain-check">
                                 @if($chainBroken)
-                                    {{ __('Kontrollen :time hittade en avvikelse i händelsekedjan eller dokumenten. Kontakta den som driftar NONOX.', ['time' => $chainCheck['at']->setTimezone($zone)->format('Y-m-d H:i')]) }}
+                                    {{ __('Kontrollen :time hittade en avvikelse i händelsekedjan eller dokumenten. Kontakta den som driftar :program.', ['program' => config('app.brand_name', 'NONOX'), 'time' => $chainCheck['at']->setTimezone($zone)->format('Y-m-d H:i')]) }}
                                 @elseif(! $chainChecked)
                                     {{ __('Händelsekedjan har inte kontrollerats än. Kontrollen körs varje natt.') }}
                                 @else

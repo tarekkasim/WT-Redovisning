@@ -13,7 +13,7 @@
         <p style="margin: 24px 0; font-size: 32px; font-weight: 700; letter-spacing: 6px; font-family: 'SF Mono', Menlo, Consolas, monospace;">{{ $code }}</p>
         <p style="font-size: 13px; color: #616e7c;">{{ __('Koden gäller i :minutes minuter och kan användas en gång. Dela den inte med någon.', ['minutes' => $minutes]) }}</p>
         <p style="font-size: 13px; color: #616e7c;">{{ __('Bad du inte om någon kod? Då kan någon annan ha fått tag i din länk. Använd inte koden, och hör av dig till :company.', ['company' => $companyName]) }}</p>
-        <p style="font-size: 12px; color: #616e7c; border-top: 1px solid #e4e7eb; padding-top: 12px;">{{ $replyAddress ? __('Mejlet skickades av :company genom NONOX. Svarar du på det går svaret till :company.', ['company' => $companyName]) : __('Mejlet skickades av :company genom NONOX.', ['company' => $companyName]) }}</p>
+        <p style="font-size: 12px; color: #616e7c; border-top: 1px solid #e4e7eb; padding-top: 12px;">{{ $replyAddress ? __('Mejlet skickades av :company genom :program. Svarar du på det går svaret till :company.', ['program' => config('app.brand_name', 'NONOX'), 'company' => $companyName]) : __('Mejlet skickades av :company genom :program.', ['program' => config('app.brand_name', 'NONOX'), 'company' => $companyName]) }}</p>
     </div>
 </body>
 </html>

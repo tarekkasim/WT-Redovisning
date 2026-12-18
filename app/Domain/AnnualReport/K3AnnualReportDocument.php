@@ -239,7 +239,7 @@ final class K3AnnualReportDocument
     private function build(): void
     {
         if ($this->company->legal_form !== LegalForm::Ab) {
-            $this->refuse(self::RULE_LEGAL_FORM, __('NONOX tar fram årsredovisningen enligt K3 för aktiebolag. En ekonomisk förening som tillämpar K3 kan inte få sin årsredovisning här ännu.'));
+            $this->refuse(self::RULE_LEGAL_FORM, __(':program tar fram årsredovisningen enligt K3 för aktiebolag. En ekonomisk förening som tillämpar K3 kan inte få sin årsredovisning här ännu.', ['program' => config('app.brand_name', 'NONOX')]));
 
             return;
         }
@@ -250,7 +250,7 @@ final class K3AnnualReportDocument
         $policies = K3Policies::forYear($this->fiscalYear);
 
         match ($size->class) {
-            K3SizeClass::Storre => $this->refuse('S1-R9.3', __('Företaget är ett större företag. NONOX tar ännu inte fram årsredovisningen enligt K3 för ett större företag (årsredovisningslagen 5 kap. 25–48 §§ och K3:s upplysningar för större företag); den delen kommer i ett senare steg (beslut S1-H1).')),
+            K3SizeClass::Storre => $this->refuse('S1-R9.3', __('Företaget är ett större företag. :program tar ännu inte fram årsredovisningen enligt K3 för ett större företag (årsredovisningslagen 5 kap. 25–48 §§ och K3:s upplysningar för större företag); den delen kommer i ett senare steg (beslut S1-H1).', ['program' => config('app.brand_name', 'NONOX')])),
             K3SizeClass::Undetermined => $this->refuse('S1-R9', __('Det går inte att avgöra om företaget är ett mindre eller ett större företag: :reason Besvara frågorna om företagets storlek under Bokslut → Regelverk.', ['reason' => rtrim($size->reason, '.').'.'])),
             K3SizeClass::Mindre => null,
         };
@@ -260,7 +260,7 @@ final class K3AnnualReportDocument
         $version = K3Rules::entry('k3_version_by_fiscal_year', $this->fiscalYear->start_date, $this->fiscalYear->end_date)['value'] ?? null;
 
         if ($version !== self::K3_VERSION) {
-            $this->refuse('S1-R1.4', __('Årsredovisningen tas bara fram för räkenskapsår som ska följa K3 i lydelsen enligt BFNAR 2025:3 (räkenskapsår som börjar efter den 31 december 2025). Räkenskapsåret :year följer en äldre lydelse, som NONOX inte har läst in.', ['year' => $this->fiscalYear->label()]));
+            $this->refuse('S1-R1.4', __('Årsredovisningen tas bara fram för räkenskapsår som ska följa K3 i lydelsen enligt BFNAR 2025:3 (räkenskapsår som börjar efter den 31 december 2025). Räkenskapsåret :year följer en äldre lydelse, som :program inte har läst in.', ['program' => config('app.brand_name', 'NONOX'), 'year' => $this->fiscalYear->label()]));
         }
 
         $this->policyRefusals($policies, $firstK3Year);
@@ -324,7 +324,7 @@ final class K3AnnualReportDocument
 
         // S1-R7.1: NONOX transitions without restating the comparatives only (S1-P12).
         if ($firstK3Year && $policies->value(K3PolicyKey::ComparativesRestatedAtTransition) === K3YesNo::Yes) {
-            $this->refuse('S1-R7.1', __('Jämförelsetalen ska enligt principen räknas om vid övergången till K3, men NONOX räknar inte om dem ännu. Årsredovisningen kan tas fram när jämförelsetalen inte räknas om (K3 punkt 35.7).'));
+            $this->refuse('S1-R7.1', __('Jämförelsetalen ska enligt principen räknas om vid övergången till K3, men :program räknar inte om dem ännu. Årsredovisningen kan tas fram när jämförelsetalen inte räknas om (K3 punkt 35.7).', ['program' => config('app.brand_name', 'NONOX')]));
         }
     }
 
@@ -354,7 +354,7 @@ final class K3AnnualReportDocument
 
         sort($touched);
 
-        $this->refuse('S1-R10.3', __('Företaget har valt kostnadsföringsmodellen, men bokföringen har saldo på konto :accounts (aktiverade utvecklingsutgifter eller fond för utvecklingsutgifter). Aktiveringsmodellen stöds inte i NONOX (K3 punkt 18.7).', ['accounts' => implode(', ', array_values(array_unique($touched)))]));
+        $this->refuse('S1-R10.3', __('Företaget har valt kostnadsföringsmodellen, men bokföringen har saldo på konto :accounts (aktiverade utvecklingsutgifter eller fond för utvecklingsutgifter). Aktiveringsmodellen stöds inte i :program (K3 punkt 18.7).', ['program' => config('app.brand_name', 'NONOX'), 'accounts' => implode(', ', array_values(array_unique($touched)))]));
     }
 
     /**

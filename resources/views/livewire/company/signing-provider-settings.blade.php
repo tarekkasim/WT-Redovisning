@@ -12,7 +12,7 @@
         @else
             <p data-testid="signing-provider-on">{{ __('Underskrift hos extern tjänst är påslagen. Välj tjänsten som kontroll för en undertecknare när du skickar ett dokument.') }}</p>
         @endif
-        <p>{{ __('NONOX anger inte själv någon nivå för underskriften och kontrollerar den inte. Nivån du väljer sparas som företagets uppgift och visas inte för undertecknare eller mottagare.') }}</p>
+        <p>{{ __(':program anger inte själv någon nivå för underskriften och kontrollerar den inte. Nivån du väljer sparas som företagets uppgift och visas inte för undertecknare eller mottagare.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
         <p>{{ __('Certifikatet kan innehålla undertecknarens personnummer och följer med den signerade PDF:en till alla mottagare. Företaget ansvarar för att det är motiverat (3 kap. 10 § dataskyddslagen).') }}</p>
         <p>{{ __('Registrera den här returadressen hos tjänsten:') }} <span class="font-mono text-xs break-all text-gray-900" data-testid="signing-provider-return-url">{{ $returnUrl }}</span></p>
     </div>
@@ -31,7 +31,7 @@
                         <dt class="text-gray-600">{{ __('Nivå enligt avtalet') }}</dt><dd class="text-gray-900">{{ $provider->claimed_level->label() }}</dd>
                         <dt class="text-gray-600">{{ __('Inlagd') }}</dt><dd class="tabular-nums text-gray-900">{{ $date($provider->created_at) }}</dd>
                     </dl>
-                    <button type="button" class="mt-2 min-h-11 text-sm text-gray-700 underline sm:min-h-0" wire:click="retire({{ $provider->id }})" wire:confirm="{{ __('Sluta använda :name? Klienthemligheten tas bort från NONOX. Undertecknare som redan har fått en länk med den här tjänsten kan inte skriva under, utan ombeds kontakta dig.', ['name' => $provider->name]) }}" data-testid="signing-provider-retire-{{ $provider->id }}">{{ __('Sluta använda tjänsten') }}</button>
+                    <button type="button" class="mt-2 min-h-11 text-sm text-gray-700 underline sm:min-h-0" wire:click="retire({{ $provider->id }})" wire:confirm="{{ __('Sluta använda :name? Klienthemligheten tas bort från :program. Undertecknare som redan har fått en länk med den här tjänsten kan inte skriva under, utan ombeds kontakta dig.', ['program' => config('app.brand_name', 'NONOX'), 'name' => $provider->name]) }}" data-testid="signing-provider-retire-{{ $provider->id }}">{{ __('Sluta använda tjänsten') }}</button>
                 </li>
             @endforeach
         </ul>
@@ -39,7 +39,7 @@
 
     <form wire:submit="add" class="mt-6 space-y-3" data-testid="signing-provider-add">
         <h3 class="text-sm font-semibold text-gray-900">{{ __('Lägg till en tjänst') }}</h3>
-        <p class="text-sm text-gray-600">{{ __('Uppgifterna får företaget från tjänsten. NONOX frågar tjänsten innan den sparas, sparar klienthemligheten krypterad och visar den aldrig igen. Adressen måste gå till en server på internet med https.') }}</p>
+        <p class="text-sm text-gray-600">{{ __('Uppgifterna får företaget från tjänsten. :program frågar tjänsten innan den sparas, sparar klienthemligheten krypterad och visar den aldrig igen. Adressen måste gå till en server på internet med https.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
         @if(count($drivers) > 1)
             <x-ui.field for="signing-provider-driver" :label="__('Typ av tjänst')" error="driver">
                 <select id="signing-provider-driver" class="{{ $input }} mt-1" wire:model="driver">

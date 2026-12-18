@@ -2,13 +2,13 @@
 <div class="space-y-4">
     <div class="rounded-2xl bg-stone-50 px-4 py-3 text-sm text-gray-700 ring-1 ring-stone-200">
         <x-ui.badge tone="accent">{{ __('Beta') }}</x-ui.badge>
-        <span class="ml-2">{{ __('För ett mindre aktiebolag vars räkenskapsår följer K3 tar NONOX fram en förhandsversion (beta) av årsredovisningen. Den är inte granskad av en auktoriserad redovisningskonsult, och en redovisningskonsult ska granska den innan den skrivs under. NONOX tar inte fram den som iXBRL.') }}</span>
+        <span class="ml-2">{{ __('För ett mindre aktiebolag vars räkenskapsår följer K3 tar :program fram en förhandsversion (beta) av årsredovisningen. Den är inte granskad av en auktoriserad redovisningskonsult, och en redovisningskonsult ska granska den innan den skrivs under. :program tar inte fram den som iXBRL.', ['program' => config('app.brand_name', 'NONOX')]) }}</span>
     </div>
 
     @if($k3Refusals !== [])
         <section class="rounded-2xl bg-red-50 p-4 ring-1 ring-red-200" aria-labelledby="k3-refusals">
             <h2 id="k3-refusals" class="text-sm font-semibold text-red-900">{{ __('Det här hindrar årsredovisningen') }}</h2>
-            <p class="mt-1 text-sm text-red-900">{{ __('K3 tillämpas helt eller inte alls. Så länge något av detta gäller tar NONOX inte fram årsredovisningen.') }}</p>
+            <p class="mt-1 text-sm text-red-900">{{ __('K3 tillämpas helt eller inte alls. Så länge något av detta gäller tar :program inte fram årsredovisningen.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
             <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-red-900">
                 @foreach($k3Refusals as $refusal)
                     <li wire:key="k3-refusal-{{ $loop->index }}">{{ $refusal['message'] }} <span class="whitespace-nowrap text-xs font-semibold">({{ $refusal['rule'] }})</span></li>

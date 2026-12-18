@@ -1,6 +1,6 @@
 @php($input = 'block w-full border-gray-300 focus:border-accent-500 focus:ring-accent-500 rounded-lg shadow-xs')
 <div class="space-y-6">
-    <x-ui.card :title="__('Redovisningsbyrå')" :description="__('En byrå som har flera kunder i NONOX kan visa sin logga och sina färger för dem. Kunderna väljer själva sin byrå.')">
+    <x-ui.card :title="__('Redovisningsbyrå')" :description="__('En byrå som har flera kunder i :program kan visa sin logga och sina färger för dem. Kunderna väljer själva sin byrå.', ['program' => config('app.brand_name', 'NONOX')])">
         <form wire:submit="saveFirm" class="mt-4 space-y-4">
             <label class="flex items-start gap-3">
                 <input type="checkbox" class="mt-1 rounded-sm border-gray-300" wire:model.live="isFirm">
@@ -15,7 +15,7 @@
                     <input type="checkbox" class="mt-1 rounded-sm border-gray-300" wire:model="brandForClients">
                     <span>
                         <span class="font-medium text-gray-900">{{ __('Visa byråns varumärke för våra kunder') }}</span>
-                        <span class="block text-sm text-gray-600">{{ __('Kundens användare och anställda ser er logga och era färger i NONOX, på Min sida och i mejlen om inloggning och uppgifter. Kundens egna fakturor, offerter, order och lönebesked behåller kundens varumärke.') }}</span>
+                        <span class="block text-sm text-gray-600">{{ __('Kundens användare och anställda ser er logga och era färger i :program, på Min sida och i mejlen om inloggning och uppgifter. Kundens egna fakturor, offerter, order och lönebesked behåller kundens varumärke.', ['program' => config('app.brand_name', 'NONOX')]) }}</span>
                     </span>
                 </label>
             @endif
@@ -46,7 +46,7 @@
     </x-ui.card>
 
     @unless($company->is_accounting_firm)
-        <x-ui.card :title="__('Vår redovisningsbyrå')" :description="__('Välj er byrå så ser ni och era anställda byråns logga och färger i NONOX och på Min sida. Byrån får ingen tillgång av kopplingen; det styrs bara av vilka som är med i företaget.')">
+        <x-ui.card :title="__('Vår redovisningsbyrå')" :description="__('Välj er byrå så ser ni och era anställda byråns logga och färger i :program och på Min sida. Byrån får ingen tillgång av kopplingen; det styrs bara av vilka som är med i företaget.', ['program' => config('app.brand_name', 'NONOX')])">
             <div class="mt-4">
                 @if($linkedFirm)
                     <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-stone-50 px-4 py-3" data-linked-firm>

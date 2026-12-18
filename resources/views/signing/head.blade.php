@@ -5,5 +5,5 @@
 <meta name="referrer" content="no-referrer">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $pageTitle }}</title>
-<link rel="icon" type="image/svg+xml" href="{{ asset('brand/nonox-icon.svg') }}">
+<link rel="icon" type="image/svg+xml" href="{{ asset(config('app.brand_name') === 'WT Redovisning' ? 'brand/wt-redovisning-icon.svg' : 'brand/nonox-icon.svg') }}">
 @vite(['resources/css/app.css', 'resources/js/signing.js'])

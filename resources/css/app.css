@@ -89,6 +89,31 @@
 }
 
 /*
+ * WT Redovisning installation theme. The zero-specificity attribute
+ * condition allows the existing company/firm palette in layouts/app
+ * (a later :root rule) to override these accent variables.
+ */
+:root:where([data-wt-brand]) {
+    --accent-50: 239 246 255;
+    --accent-100: 219 234 254;
+    --accent-200: 191 219 254;
+    --accent-300: 147 197 253;
+    --accent-400: 96 165 250;
+    --accent-500: 49 111 235;
+    --accent-600: 29 78 216;
+    --accent-700: 22 59 104;
+    --accent-800: 23 48 82;
+    --accent-900: 17 38 64;
+    --accent-950: 12 27 46;
+    --color-paper: #f3f6fa;
+    --color-ink: #122a46;
+}
+
+:root:where([data-wt-brand]) :where(.bg-ink) :focus-visible {
+    outline-color: #93c5fd;
+}
+
+/*
  * Tailwind 3 defaults the views were written against (upgrade guide,
  * "Preflight changes"): borders default to gray-200, placeholders are
  * gray-400, and buttons show the pointer. Tailwind 4 also resets every

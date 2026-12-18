@@ -233,7 +233,7 @@ final class CashFlowStatement
 
         if ($row !== null && $value === null) {
             throw new CashFlowStatementRefused($row->value === 'direct'
-                ? (string) __('Kassaflödesanalys med direkt metod stöds inte i NONOX. K3 punkt 7.8 tillåter både direkt och indirekt metod; välj indirekt metod.')
+                ? (string) __('Kassaflödesanalys med direkt metod stöds inte i :program. K3 punkt 7.8 tillåter både direkt och indirekt metod; välj indirekt metod.', ['program' => config('app.brand_name', 'NONOX')])
                 : (string) __('Principen :value för kassaflödesanalysen känns inte igen. Välj ingen kassaflödesanalys eller indirekt metod.', ['value' => $row->value]));
         }
 
@@ -250,7 +250,7 @@ final class CashFlowStatement
         // NONOX does not record whether an ekonomisk förening is a bostadsrättsförening
         // (Bolagsverket's form code 53 is only read for prospecting), so none is refused.
         if ($legalForm === LegalForm::EkonomiskForening) {
-            throw new CashFlowStatementRefused((string) __('En ekonomisk förening kan vara en bostadsrättsförening, och en bostadsrättsförening ska ha en kassaflödesanalys i årsredovisningen (årsredovisningslagen 2 kap. 1 § andra stycket). NONOX vet inte vilken sorts förening det är; välj indirekt metod.'));
+            throw new CashFlowStatementRefused((string) __('En ekonomisk förening kan vara en bostadsrättsförening, och en bostadsrättsförening ska ha en kassaflödesanalys i årsredovisningen (årsredovisningslagen 2 kap. 1 § andra stycket). :program vet inte vilken sorts förening det är; välj indirekt metod.', ['program' => config('app.brand_name', 'NONOX')]));
         }
 
         return match ($size) {
