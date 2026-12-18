@@ -125,10 +125,10 @@ it('reconciles two years of accruals, depreciation, closing, reports and tax exp
     $next = FiscalYear::query()->whereDate('start_date', '2027-01-01')->firstOrFail();
     $opening = OpeningBalance::query()->where('fiscal_year_id', $next->id)->with('account')->get()
         ->mapWithKeys(fn (OpeningBalance $balance): array => [$balance->account->number => $balance->amount_ore->ore])->all();
-    expect($opening)->toEqualCanonicalizing([
+    expect($opening)->toMatchArray([
         1930 => 5_700_000, 1220 => 3_600_000, 1229 => -300_000, 1790 => 900_000,
         2081 => -2_500_000, 2099 => -5_677_100, 2512 => -1_472_900, 2990 => -250_000,
-    ])->and(array_sum($opening))->toBe(0);
+    ])->and($opening)->toHaveCount(8)->and(array_sum($opening))->toBe(0);
 
     // Check exactly-coded fields and the actual downloaded file against the same fixture.
     $ink2 = Ink2::for($company, $year, null);
@@ -141,8 +141,12 @@ it('reconciles two years of accruals, depreciation, closing, reports and tax exp
 
     $disposition = $closing->dispose($owner, $year, '2027-05-31', '10 000');
     $voucher = Voucher::query()->with('rows.account')->findOrFail($disposition->voucher_id);
-    expect($voucher->rows->mapWithKeys(fn ($row) => [$row->account->number => $row->debit_ore->ore - $row->credit_ore->ore])->all())
-        ->toEqualCanonicalizing([2099 => 5_677_100, 2098 => -4_677_100, 2898 => -1_000_000]);
+    $dispositionRows = $voucher->rows->mapWithKeys(fn ($row) => [$row->account->number => $row->debit_ore->ore - $row->credit_ore->ore])->all();
+    expect($dispositionRows)->toMatchArray([2099 => 5_677_100, 2098 => -4_677_100, 2898 => -1_000_000])
+        ->and($dispositionRows)->toHaveCount(3);
+    $certificate = AnnualReportDocument::data($company, $year, $report->fresh())['certificate'];
+    expect($certificate)->toMatchArray(['date' => '2027-05-31', 'name' => 'WT Testledamot', 'role' => 'Styrelseledamot'])
+        ->and($certificate['decision'])->toContain('dela ut', 'balansera');
 
     // Reversal of December electricity, payment of the invoice, and remaining insurance release.
     expect($accruals->run($owner, $company, '2027-01'))->toHaveCount(2);
