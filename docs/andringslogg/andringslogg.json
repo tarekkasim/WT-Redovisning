@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-18-wt-agi-avrundning",
+      "datum": "2026-12-18T21:00:00+01:00",
+      "rubrik": "Arbetsgivardeklarationens avrundning",
+      "beskrivning": "Avgifterna i arbetsgivardeklarationen räknas från deklarerade heltalsunderlag per avgiftssats. Avstämningen visar deklarerade belopp separat från lönebesked och bokföring, som inte ändras.",
+      "typ": "Rättat",
+      "omrade": "Lön"
+    },
+    {
       "id": "2026-12-18-wt-hjalp-utskrifter",
       "datum": "2026-12-18T08:30:00+01:00",
       "rubrik": "Sidnära hjälp och enhetliga rapportutskrifter",

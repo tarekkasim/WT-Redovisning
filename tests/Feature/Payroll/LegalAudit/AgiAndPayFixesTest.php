@@ -573,6 +573,21 @@ describe('AGI rounds the declared bases and rate groups (WT QA #14)', function (
             ->and($submission->contributions_ore)->toBe(730_600);
     });
 
+    it('refuses to infer a rate when the saved contribution explanation is incomplete', function () {
+        LonSupport::employee($this->owner, $this->company, '19900615');
+        $run = $this->runs->create($this->owner, $this->company, '2026-04');
+        $this->runs->calculate($this->owner, $run);
+        $payslip = Payslip::query()->sole();
+        $explanation = $payslip->contribution_explanation;
+        unset($explanation['parts']);
+        $payslip->forceFill(['contribution_explanation' => $explanation])->save();
+        $this->runs->approve($this->admin, $run->fresh());
+
+        expect(fn () => app(AgiSubmissions::class)->generate($this->owner, $this->company, '2026-04'))
+            ->toThrow(ValidationException::class, 'avgiftssatserna behöver kontrolleras')
+            ->and(AgiSubmission::query()->count())->toBe(0);
+    });
+
     it('applies the youth reduction cap once across two runs paid in the same month', function () {
         LonSupport::employee($this->owner, $this->company, '20050301');
         $march = $this->runs->create($this->owner, $this->company, '2026-03', CarbonImmutable::parse('2026-04-01'));
