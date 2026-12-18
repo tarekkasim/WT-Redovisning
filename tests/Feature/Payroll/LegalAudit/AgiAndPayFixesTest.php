@@ -544,3 +544,61 @@ describe('the employee\'s own payment for a benefit (#80)', function () {
         expect($code->fresh()->credit_account_id)->toBe($chosen);
     });
 });
+
+describe('AGI rounds the declared bases and rate groups (WT QA #14)', function () {
+    it('uses the declared whole kronor rather than truncating the payslip contribution', function () {
+        LonSupport::employee($this->owner, $this->company, '19900615', ['salary' => '10003,99']);
+        $posted = LonSupport::postRun($this->owner, $this->admin, $this->runs->create($this->owner, $this->company, '2026-04'));
+        $submission = app(AgiSubmissions::class)->generate($this->owner, $this->company, '2026-04');
+        $field = fixAgiField($submission);
+
+        // 10 003.99 × 31.42 % = 3 143.25 on the payslip; 10 003 × 31.42 % = 3 142.94 in AGI.
+        expect(Payslip::query()->sole()->employer_contribution_ore->ore)->toBe(314_325)
+            ->and($field('//agd:IU/agd:KontantErsattningUlagAG'))->toBe('10003')
+            ->and($field('//agd:HU/agd:SummaArbAvgSlf'))->toBe('3142')
+            ->and($submission->contributions_ore)->toBe(314_200)
+            ->and(LonSupport::voucherLines($posted))->toMatchArray([7510 => 314_325, 2730 => -314_325]);
+    });
+
+    it('adds bases by rate before dropping the fractional kronor of each rate group', function () {
+        LonSupport::employee($this->owner, $this->company, '19900615', ['salary' => '10003,99']);
+        LonSupport::employee($this->owner, $this->company, '19850101', ['salary' => '10003,99', 'first_name' => 'Bo']);
+        LonSupport::employee($this->owner, $this->company, '19580601', ['salary' => '10009,99', 'first_name' => 'Gun']);
+
+        $submission = fixAgiSubmission($this->runs, $this->owner, $this->admin, $this->company, $this->runs->create($this->owner, $this->company, '2026-04'));
+        $field = fixAgiField($submission);
+
+        // (20 006 × 31.42 %) -> 6 285; (10 009 × 10.21 %) -> 1 021. Each rate is rounded separately.
+        expect($field('//agd:HU/agd:SummaArbAvgSlf'))->toBe('7306')
+            ->and($submission->contributions_ore)->toBe(730_600);
+    });
+
+    it('refuses to infer a rate when the saved contribution explanation is incomplete', function () {
+        LonSupport::employee($this->owner, $this->company, '19900615');
+        $run = $this->runs->create($this->owner, $this->company, '2026-04');
+        $this->runs->calculate($this->owner, $run);
+        $payslip = Payslip::query()->sole();
+        $explanation = $payslip->contribution_explanation;
+        unset($explanation['parts']);
+        $payslip->forceFill(['contribution_explanation' => $explanation])->save();
+        $this->runs->approve($this->admin, $run->fresh());
+
+        expect(fn () => app(AgiSubmissions::class)->generate($this->owner, $this->company, '2026-04'))
+            ->toThrow(ValidationException::class, 'avgiftssatserna behöver kontrolleras')
+            ->and(AgiSubmission::query()->count())->toBe(0);
+    });
+
+    it('applies the youth reduction cap once across two runs paid in the same month', function () {
+        LonSupport::employee($this->owner, $this->company, '20050301');
+        $march = $this->runs->create($this->owner, $this->company, '2026-03', CarbonImmutable::parse('2026-04-01'));
+        $this->runs->calculate($this->owner, $march);
+        $this->runs->approve($this->admin, $march->fresh());
+        $submission = fixAgiSubmission($this->runs, $this->owner, $this->admin, $this->company, $this->runs->create($this->owner, $this->company, '2026-04'));
+
+        // 25 000 × 20.81 % -> 5 202; 39 000 × 31.42 % -> 12 253.
+        $field = fixAgiField($submission);
+        expect($field('//agd:IU/agd:KontantErsattningUlagAG'))->toBe('64000')
+            ->and($field('//agd:HU/agd:SummaArbAvgSlf'))->toBe('17455')
+            ->and($submission->contributions_ore)->toBe(1_745_500);
+    });
+});

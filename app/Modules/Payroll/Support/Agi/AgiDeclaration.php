@@ -6,11 +6,14 @@ namespace App\Modules\Payroll\Support\Agi;
 
 use App\Modules\Payroll\Domain\Benefits\FuelBenefit;
 use App\Modules\Payroll\Domain\Engine\PayslipLineResult;
+use App\Modules\Payroll\Domain\Units;
 use App\Modules\Payroll\Models\Employee;
 use App\Modules\Payroll\Models\PayCode;
 use App\Modules\Payroll\Models\PayrollRun;
 use App\Modules\Payroll\Models\Payslip;
 use App\Modules\Payroll\Models\PayslipLine;
+use Brick\Math\BigDecimal;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
@@ -22,9 +25,10 @@ use Illuminate\Validation\ValidationException;
  * company's scope.
  *
  * Amounts are reported in whole kronor, dropping the öre.
- * TODO(legal-verify): Skatteverket's rounding of amounts with öre, and
- * whether the summed contributions may differ from Skatteverket's own
- * calculation per individual by the öre dropped.
+ * Field 487 is calculated from the declared bases grouped by rate; field 497
+ * is the sum of the declared individual tax amounts. Neither calculation
+ * changes the approved payslips or their posted vouchers. See Skatteverket,
+ * Lämna arbetsgivardeklaration – Avrunda, and Dnr 131 238881-17/111.
  */
 final class AgiDeclaration
 {
@@ -75,6 +79,7 @@ final class AgiDeclaration
         $payslips = Payslip::query()->with(['employee', 'lines'])->whereIn('payroll_run_id', $runs->pluck('id'))->get();
         $codes = PayCode::query()->pluck('code', 'id');
         $individuals = [];
+        $basesByRate = [];
 
         foreach ($payslips->groupBy('employee_id') as $employeePayslips) {
             $employee = $employeePayslips->first()?->employee;
@@ -87,20 +92,38 @@ final class AgiDeclaration
 
             if ($individual !== null) {
                 $individuals[$individual->employeeId] = $individual;
+
+                foreach (self::rateBases($individual, $employeePayslips) as $rate => $basis) {
+                    $basesByRate[$rate] = ($basesByRate[$rate] ?? 0) + $basis;
+                }
             }
         }
 
         ksort($individuals);
 
+        $regionalSupportOre = (int) $payslips->sum(fn (Payslip $payslip): int => (int) ($payslip->contribution_explanation['regional_support']['deduction_ore'] ?? 0));
+        $contributionsKronor = 0;
+
+        foreach ($basesByRate as $rate => $basis) {
+            $contributionsKronor += BigDecimal::of($basis)->multipliedBy($rate)->dividedBy(Units::BASIS_POINTS, 0, RoundingMode::Down)->toInt();
+        }
+
+        // The whole-krona deduction actually written in field 476, not the accrued öre.
+        $contributionsKronor -= intdiv($regionalSupportOre, self::ORE_PER_KRONA);
+
+        if ($contributionsKronor < 0) {
+            throw self::invalidRates();
+        }
+
         return new self(
             $period,
             $individuals,
-            (int) $payslips->sum(fn (Payslip $payslip): int => $payslip->tax_ore->ore),
-            (int) $payslips->sum(fn (Payslip $payslip): int => $payslip->employer_contribution_ore->ore),
+            array_sum(array_map(fn (AgiIndividual $individual): int => $individual->taxKronor, $individuals)) * self::ORE_PER_KRONA,
+            $contributionsKronor * self::ORE_PER_KRONA,
             array_values($runs->pluck('id')->map(fn (mixed $id): int => (int) $id)->all()),
             // Rutor 471 and 476: the basis and the deduction for regional support (#78).
             (int) $payslips->sum(fn (Payslip $payslip): int => (int) ($payslip->contribution_explanation['regional_support']['basis_ore'] ?? 0)),
-            (int) $payslips->sum(fn (Payslip $payslip): int => (int) ($payslip->contribution_explanation['regional_support']['deduction_ore'] ?? 0)),
+            $regionalSupportOre,
         );
     }
 
@@ -122,6 +145,109 @@ final class AgiDeclaration
         }
 
         return ['basis' => intdiv($this->regionalSupportBasisOre, self::ORE_PER_KRONA), 'deduction' => intdiv($this->regionalSupportOre, self::ORE_PER_KRONA)];
+    }
+
+    /**
+     * Contribution bases in whole kronor for the actual individual fields.
+     * Use the rates and cap frozen on the approved payslips, not today's
+     * employee settings or a new rule version. Never infer a missing rate
+     * from an already rounded contribution amount.
+     *
+     * @param  Collection<int, Payslip>  $payslips
+     * @return array<int, int> rate in basis points => declared basis in kronor
+     */
+    private static function rateBases(AgiIndividual $individual, Collection $payslips): array
+    {
+        // Skatteverket: remove whole-krona fuel payments (098) from 018 before
+        // dividing by 1.2 and dropping the fractional kronor.
+        $fuel = $individual->fuelBenefitKronor - $individual->fuelPaidKronor;
+
+        if ($fuel < 0) {
+            throw self::invalidRates();
+        }
+
+        $fuelBasis = BigDecimal::of($fuel)->multipliedBy(5)->dividedBy(6, 0, RoundingMode::Down)->toInt();
+        $basis = $individual->cashKronor + $individual->otherBenefitsKronor + $individual->carBenefitKronor + $fuelBasis;
+
+        if ($basis === 0) {
+            return [];
+        }
+
+        $classification = null;
+
+        foreach ($payslips as $payslip) {
+            $explanation = $payslip->contribution_explanation ?? [];
+
+            if (array_key_exists('below_annual_threshold_ore', $explanation)) {
+                continue;
+            }
+
+            $parts = $explanation['parts'] ?? null;
+            $rule = $explanation['rule'] ?? null;
+
+            if (! is_array($parts) || ! array_is_list($parts)) {
+                throw self::invalidRates();
+            }
+
+            $rates = [];
+
+            foreach ($parts as $part) {
+                if (! is_array($part) || ! is_int($part['rate_bp'] ?? null) || $part['rate_bp'] < 0 || $part['rate_bp'] > Units::BASIS_POINTS) {
+                    throw self::invalidRates();
+                }
+
+                $rates[] = $part['rate_bp'];
+            }
+
+            if ($rule === 'youth_reduction' && count($rates) === 2) {
+                $capOre = $explanation['cap_ore'] ?? null;
+
+                if (! is_int($capOre) || $capOre < 0 || $capOre % self::ORE_PER_KRONA !== 0 || $rates[0] > $rates[1]) {
+                    throw self::invalidRates();
+                }
+
+                $current = ['rates' => $rates, 'cap' => intdiv($capOre, self::ORE_PER_KRONA)];
+            } elseif (in_array($rule, ['full', 'reduced_by_birthyear'], true) && count($rates) === 1) {
+                $current = ['rates' => $rates, 'cap' => null];
+            } else {
+                throw self::invalidRates();
+            }
+
+            if ($classification !== null && $classification !== $current) {
+                throw self::invalidRates();
+            }
+
+            $classification = $current;
+        }
+
+        if ($classification === null) {
+            throw self::invalidRates();
+        }
+
+        $rates = $classification['rates'];
+
+        if ($classification['cap'] === null) {
+            return [$rates[0] => $basis];
+        }
+
+        if (! isset($rates[1])) {
+            throw self::invalidRates();
+        }
+
+        // The reduction cap belongs to the individual and payment month, not
+        // each payslip. The displayed individual has already combined all runs.
+        $reduced = min($basis, $classification['cap']);
+
+        if ($rates[0] === $rates[1]) {
+            return [$rates[0] => $basis];
+        }
+
+        return [$rates[0] => $reduced, $rates[1] => $basis - $reduced];
+    }
+
+    private static function invalidRates(): ValidationException
+    {
+        return ValidationException::withMessages(['period' => [__('Arbetsgivardeklarationen kan inte skapas eftersom avgiftsunderlaget eller de sparade avgiftssatserna behöver kontrolleras.')]]);
     }
 
     /**

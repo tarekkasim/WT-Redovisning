@@ -109,7 +109,9 @@ it('takes the employee\'s payment for the fuel from the net pay and the taxable 
     $field = fuelbAgiField(app(AgiSubmissions::class)->generate($this->owner, $this->company, '2026-04'));
     expect($field('//agd:IU/agd:DrivmVidBilformanUlagAG[@faltkod="018"]'))->toBe('1200')
         ->and($field('//agd:IU/agd:BetForDrivmVidBilformanUlagAG[@faltkod="098"]'))->toBe('300')
-        ->and($field('//agd:IU/agd:SkatteplBilformanUlagAG[@faltkod="013"]'))->toBe('0');
+        ->and($field('//agd:IU/agd:SkatteplBilformanUlagAG[@faltkod="013"]'))->toBe('0')
+        // Declared fuel basis: (1 200 - 300) / 1.2 = 750, so 30 750 × 31.42 % -> 9 661.
+        ->and($field('//agd:HU/agd:SummaArbAvgSlf'))->toBe('9661');
 });
 
 it('gives no contributions on fuel the employee paid in full (Skatteverket\'s example 2)', function () {
