@@ -439,6 +439,29 @@ it('refuses ambiguous legacy and impairment accounts even when their net balance
         ->and(session(Toast::SESSION_KEY)[0]['message'])->toContain((string) $number);
 })->with([1200, 1230, 1240, 1250, 1260, 1270, 1218, 1228, 1298]);
 
+it('refuses a comparative fixed asset value that disagrees with separately rounded opening note amounts', function () {
+    // First year with imported, balanced opening figures: 100.49 - 0.51 = 99.98 kr.
+    // The balance rounds to 100 kr but the two note amounts round to 100 and 1 kr.
+    [$owner, $company] = Bookkeeping::company();
+    $company->forceFill(['vat_period' => VatPeriod::None, 'org_number' => '556000-0019', 'legal_name' => 'WT QA Rounding AB'])->save();
+    CurrentCompany::set($company);
+    $this->actingAs($owner);
+    $year = FiscalYear::query()->whereDate('start_date', '2026-01-01')->firstOrFail();
+
+    foreach ([1930 => 2_500_000, 2081 => -2_500_000, 1210 => 10_049, 1219 => -51, 2091 => -9_998] as $number => $ore) {
+        $account = Account::query()->firstOrCreate(['number' => $number], ['name' => "Konto {$number}", 'type' => AccountType::forNumber($number)]);
+        OpeningBalance::create(['fiscal_year_id' => $year->id, 'account_id' => $account->id, 'amount_ore' => $ore]);
+    }
+
+    $report = app(SaveAnnualReport::class)($owner, $year, ['business_description' => 'Syntetiskt avrundningstest.', 'dividend' => '0', 'average_employees' => '0']);
+    $data = AnnualReportDocument::data($company, $year, $report);
+    $line = collect($data['balance']['sections'])->flatMap(fn ($section) => $section['lines'])->firstWhere('key', 'machinery');
+    expect($line['previous'])->toBe(10_000)
+        ->and($data['fixedAssets'][0]['acquisition']['opening'])->toBe(10_000)
+        ->and($data['fixedAssets'][0]['depreciation']['opening'])->toBe(100)
+        ->and(fn () => K2AnnualReportIxbrl::render($company, $year, $report))->toThrow(IxbrlRefused::class, 'Ingående balanser: Maskiner och andra tekniska anläggningar');
+});
+
 it('refuses a missing business description, a note without a concept and another legal form', function () {
     $refusal = function (): array {
         try {

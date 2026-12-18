@@ -612,7 +612,10 @@ The 123x–126x groups were reassigned between legacy and current charts;
 unclassified combined line in the PDF, rather than silently reallocating balances.
 The iXBRL export refuses activity in these groups or 1218/1228/1298 (impairment
 is not modelled separately by the existing note generator), even at a net-zero
-balance, in the current or comparative year. No account postings are changed.
+balance, in the current or comparative year. A comparative line for a newly mapped class that disagrees with the
+separately rounded opening note amounts is also refused, instead of altering
+the comparative value or emitting inconsistent calculation facts.
+No account postings are changed.
 
 TODO(legal-verify): confirm treatment of legacy/free accounts, impairment,
 leases and other non-standard movements with a qualified reviewer before broadening

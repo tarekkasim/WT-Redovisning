@@ -188,9 +188,10 @@ it('reconciles two years of accruals, depreciation, closing, reports and tax exp
     $assetFacts = [];
 
     foreach ($xpath->query('//ix:nonFraction[@name="se-gen-base:InventarierVerktygInstallationer"]') ?: [] as $fact) {
+        /** @var DOMElement $fact */
         $contextId = $fact->getAttribute('contextRef');
         $instant = $xpath->evaluate('string(//xbrli:context[@id="'.$contextId.'"]/xbrli:period/xbrli:instant)');
-        $assetFacts[$instant][] = (int) str_replace([' ', "\u{a0}"], '', $fact->textContent);
+        $assetFacts[$instant][] = (int) str_replace([' ', "\u{a0}"], '', trim($fact->textContent));
     }
 
     expect(array_unique($assetFacts['2027-12-31']))->toBe([21_000])

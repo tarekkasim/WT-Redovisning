@@ -70,6 +70,21 @@ final class K2AnnualReportIxbrl
             $missing[] = __('Konton').': '.implode(', ', $data['unmappedAssetAccounts']);
         }
 
+        // The printed comparative line must agree with the note's separately rounded
+        // opening acquisition and depreciation amounts; otherwise the XBRL calculations
+        // can contradict one another. Do not silently change a comparative figure.
+        $lines = collect($data['balance']['sections'])->flatMap(fn (array $section): array => $section['lines'])->keyBy('key');
+        $notes = collect($data['fixedAssets'])->keyBy('key');
+
+        foreach (['machinery', 'equipment', 'other_tangible'] as $key) {
+            $line = $lines->get($key);
+            $note = $notes->get($key);
+
+            if ($line !== null && $line['previous'] !== (($note['acquisition']['opening'] ?? 0) - ($note['depreciation']['opening'] ?? 0))) {
+                $missing[] = __('Ingående balanser').': '.$line['label'];
+            }
+        }
+
         if (! filled($report->business_description)) {
             array_unshift($missing, __('Allmänt om verksamheten (texten saknas)'));
         }
