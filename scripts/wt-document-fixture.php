@@ -14,12 +14,14 @@ use App\Domain\Invoicing\IssuedInvoicePdf;
 use App\Domain\Invoicing\SalesDocumentPdf;
 use App\Mail\InvoiceMail;
 use App\Mail\ReminderMail;
+use App\Mail\SalesDocumentMail;
 use App\Models\Customer;
 use App\Models\FiscalYear;
 use App\Models\Invoice;
 use App\Models\SalesDocument;
 use App\Models\User;
 use App\Models\Voucher;
+use App\Support\Branding\Brand;
 use App\Support\Tenancy\CurrentCompany;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoCompanySeeder;
@@ -113,6 +115,11 @@ $manifest = CurrentCompany::run($company, function () use ($user, $company, $dir
     $reminderMail = new ReminderMail($invoice, $reminder, $company);
     $invoiceMail = new InvoiceMail($invoice, $company);
     documentCheck($reminderMail->attachments()[0]->as === InvoicePdf::filename($invoice) && $invoiceMail->attachments()[0]->as === InvoicePdf::filename($invoice), 'Wrong invoice attachment.');
+    if (! $company->isTestCompany()) {
+        Mail::assertSent(ReminderMail::class, fn (ReminderMail $mail): bool => $mail->hasTo('kund@example.test'));
+    }
+    $reminderMail->assertHasAttachedData($original['bytes'], InvoicePdf::filename($invoice), ['mime' => 'application/pdf']);
+    $invoiceMail->assertHasAttachedData($original['bytes'], InvoicePdf::filename($invoice), ['mime' => 'application/pdf']);
     file_put_contents($directory.'/paminnelse.html', $reminderMail->render());
     file_put_contents($directory.'/faktura.html', $invoiceMail->render());
 
@@ -123,6 +130,12 @@ $manifest = CurrentCompany::run($company, function () use ($user, $company, $dir
     documentCheck($quote->total_ore->ore === 122400 && $order->total_ore->ore === 122400 && $order->from_quote_id === $quote->id, 'Incorrect quote/order progression.');
     file_put_contents($directory.'/offert.pdf', SalesDocumentPdf::render($quote));
     file_put_contents($directory.'/orderbekraftelse.pdf', SalesDocumentPdf::render($order));
+    file_put_contents($directory.'/offert.html', (new SalesDocumentMail($quote, $company))->render());
+    file_put_contents($directory.'/orderbekraftelse.html', (new SalesDocumentMail($order, $company))->render());
+    documentCheck(Brand::forCustomerDocument($company)->color === '#163B68', 'Default sales document accent missing.');
+    config(['app.brand_name' => 'NONOX']);
+    documentCheck(Brand::forCustomerDocument($company)->color === Brand::DEFAULT_COLOR, 'Other installations changed.');
+    config(['app.brand_name' => 'WT Redovisning']);
 
     $longRows = array_map(fn (int $number): array => [
         'description' => sprintf('WT-LANG-%03d Testtjänst', $number), 'quantity' => '1', 'price' => '20', 'vat_rate' => 2500,
@@ -138,6 +151,11 @@ $manifest = CurrentCompany::run($company, function () use ($user, $company, $dir
     $custom = app(SaveDraftInvoice::class)($user, $company, [...$invoiceInput, 'invoice_date' => $today->toDateString(), 'due_date' => $today->addDays(10)->toDateString()]);
     documentCheck(str_contains(InvoicePdf::html($custom), '#275C45'), 'Seller colour was overridden.');
     file_put_contents($directory.'/egen-profil.pdf', InvoicePdf::render($custom));
+    documentCheck(Brand::forCustomerDocument($company)->color === '#275C45', 'Seller document colour was overridden.');
+    $customMail = (new InvoiceMail($custom, $company))->render();
+    documentCheck(str_contains($customMail, '#275C45'), 'Seller mail colour was overridden.');
+    // A reminder after the edit must still attach the original bytes.
+    (new ReminderMail($invoice->fresh(), $reminder, $company))->assertHasAttachedData($original['bytes'], InvoicePdf::filename($invoice), ['mime' => 'application/pdf']);
 
     return [
         'invoice_number' => $invoice->number,

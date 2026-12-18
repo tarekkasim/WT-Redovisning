@@ -71,6 +71,7 @@ jobs:
           test "$DB_HOST" = 127.0.0.1
           test "$DB_DATABASE" = nonox_demo_wt_documents
           test -z "${DB_URL:-}"
+          test -z "${DB_MIGRATION_URL:-}${DB_MIGRATION_HOST:-}${DB_MIGRATION_PORT:-}${DB_MIGRATION_USERNAME:-}"
           cp .env.example .env
           DB_DATABASE=nonox_demo_wt_documents php artisan key:generate
           DB_DATABASE=nonox_demo_wt_documents php artisan migrate --force

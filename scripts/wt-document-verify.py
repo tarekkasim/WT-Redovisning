@@ -37,8 +37,8 @@ def pdf(name, required, long=False):
     return value
 
 
-pdf("faktura", ["Fakturanummer", "WT-KORT-001", "WT-KORT-002", "Att betala", "1 224,00", manifest["ocr"], manifest["due_date"], "Exempelgatan 1"])
-pdf("kreditfaktura", ["Kreditfaktura", "Krediterar faktura", "WT-KREDIT-001", "Att kreditera", "-500,00"])
+pdf("faktura", ["Fakturanummer", "WT-KORT-001", "WT-KORT-002", "Att betala 1 224,00", f'OCR-nummer {manifest["ocr"]}', f'Förfallodag {manifest["due_date"]}', "Exempelgatan 1"])
+pdf("kreditfaktura", ["Kreditfaktura", f'Krediterar faktura {manifest["invoice_number"]}', "WT-KREDIT-001", "Att kreditera -500,00"])
 pdf("offert", ["Offertnummer", "WT-KORT-001", "WT-KORT-002", "1 224,00"])
 pdf("orderbekraftelse", ["Orderbekräftelse", "WT-KORT-001", "WT-KORT-002", "1 224,00"])
 value = pdf("lang-faktura", ["Att betala", "1 250,00"], long=True)
@@ -49,13 +49,16 @@ pdf("egen-profil", ["Tillfällig testadress 9", "1 224,00"])
 
 for name, tokens in {
     "faktura": ["Demo AB", "1 224,00", manifest["ocr"], manifest["due_date"]],
-    "paminnelse": ["Demo AB", "724,00", "OCR-nummer", manifest["ocr"], manifest["reminder_pay_by"]],
+    "paminnelse": ["Demo AB", "Att betala 724,00", f'OCR-nummer {manifest["ocr"]}', manifest["reminder_pay_by"]],
+    "offert": ["Demo AB", "offert", "1 224,00"],
+    "orderbekraftelse": ["Demo AB", "orderbekräftelse"],
 }.items():
     body = (root / f"{name}.html").read_text()
+    assert "border-top: 4px solid #163B68" in body, f"{name}: default accent missing"
     value = normalize(html.unescape(re.sub(r"<[^>]*>", " ", body)))
     require(value, tokens, name + " (mail)")
     print(f"{name}: rendered mail content present")
 
 assert manifest["invoice_unchanged"]
 assert hashlib.sha256((root / "faktura.pdf").read_bytes()).hexdigest() == manifest["invoice_sha256"]
-print("Verified 50 unique invoice lines, issued PDF integrity and both mail previews.")
+print("Verified 50 unique invoice lines, issued PDF integrity and all four mail previews.")

@@ -31,7 +31,7 @@ final class SalesDocumentPdf
         $pdf->loadHtml(view('invoicing.sales-pdf', [
             'document' => $document,
             'company' => $company,
-            'brand' => Brand::for($company),
+            'brand' => Brand::forCustomerDocument($company),
             // Only a SEK document is rounded to whole kronor (ADR-082 decision 13).
             'totals' => InvoiceCalculator::totals($document->rows->map(fn ($row): array => ['net' => $row->net_ore->ore, 'vat_rate' => $row->vat_rate])->all(), roundToKronor: $document->currency === 'SEK'),
         ])->render());
