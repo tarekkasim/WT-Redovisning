@@ -328,8 +328,13 @@ input:where([type='checkbox']):indeterminate {
         break-inside: avoid;
     }
 
+    /* A short voucher should travel with its reference and headings. A
+     * voucher larger than a page can still fragment at row boundaries. */
+    body[data-wt-report-print] [data-wt-report-card] [data-wt-print-voucher] {
+        break-inside: avoid;
+    }
+
     body[data-wt-report-print] [data-wt-report-card] :is(h2, h3) {
         break-after: avoid;
     }
-
 }

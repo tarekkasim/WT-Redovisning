@@ -182,10 +182,20 @@ async function longReports(page) {
             } else {
                 // All 62 vouchers and their visible column labels survive printing.
                 assert.ok((joined.match(/Debet\s+Kredit\s+Kontosaldo/g) || []).length >= 62);
-                for (const mark of extra) {
-                    const section = joined.split(mark)[1].split(/WT-LANG-\d{3}|WT rapporttest/)[0];
-                    for (const pattern of [/1930\b/, /3001\b/, /2611\b/, /125,00/, /100,00/, /25,00/]) {
-                        assert.match(section, pattern, 'Missing posting row for ' + mark);
+                // The fixture vouchers have only three rows: all of them
+                // must fit with their own voucher reference on the same page.
+                for (const mark of marks) {
+                    const pageBody = pageText.find(body => normalise(body).includes(mark));
+                    assert.ok(pageBody, 'Missing page for ' + mark);
+                    const section = normalise(pageBody).split(mark)[1].split(/WT-LANG-\d{3}|WT rapporttest/)[0];
+                    assert.match(section, /Debet\s+Kredit\s+Kontosaldo/, 'Missing column labels for ' + mark);
+                    const patterns = mark === 'WT rapporttest inköp'
+                        ? [/5460\b/, /2641\b/, /1930\b/, /200,00/, /50,00/, /250,00/]
+                        : mark === 'WT rapporttest försäljning'
+                            ? [/1930\b/, /3001\b/, /2611\b/, /1 250,00/, /1 000,00/, /250,00/]
+                            : [/1930\b/, /3001\b/, /2611\b/, /125,00/, /100,00/, /25,00/];
+                    for (const pattern of patterns) {
+                        assert.match(section, pattern, 'Posting row split or missing for ' + mark);
                     }
                 }
             }

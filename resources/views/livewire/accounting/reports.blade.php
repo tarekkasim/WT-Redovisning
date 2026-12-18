@@ -301,7 +301,7 @@
                 @endforelse
             @else
                 @forelse($data as $voucher)
-                    <section class="mb-6" wire:key="voucher-{{ $voucher->id }}">
+                    <section class="mb-6" wire:key="voucher-{{ $voucher->id }}" data-wt-print-voucher>
                         <h3 class="flex flex-wrap items-baseline gap-x-3 font-semibold text-gray-900">
                             <a href="{{ route('accounting.vouchers.show', $voucher) }}" class="text-accent-600 hover:text-accent-700 print:text-gray-900">{{ $voucher->reference() }}</a>
                             <span class="tabular-nums text-gray-600">{{ $voucher->voucher_date->toDateString() }}</span>
