@@ -332,23 +332,4 @@ input:where([type='checkbox']):indeterminate {
         break-after: avoid;
     }
 
-    /* The voucher list's accessible column headings also belong on paper. */
-    body[data-wt-report-print] [data-wt-report-card] thead.sr-only {
-        position: static;
-        width: auto;
-        height: auto;
-        margin: 0;
-        overflow: visible;
-        clip: auto;
-        white-space: normal;
-    }
-
-    body[data-wt-report-print] [data-wt-report-card] thead.sr-only th {
-        text-align: left;
-        font-weight: 500;
-    }
-
-    body[data-wt-report-print] [data-wt-report-card] thead.sr-only th:nth-last-child(-n + 3) {
-        text-align: right;
-    }
 }

@@ -57,12 +57,22 @@ async function reportPdf(page, name, rows = []) {
         assert.match(await mark.locator('img').getAttribute('src'), /wt-redovisning\.svg$/);
         assert.match(await page.locator('main').innerText(), /Demo AB/);
         for (const [first, amount] of rows) await assertRowLast(page, first, amount);
+        if (name === 'verifikationer') {
+            const heads = page.locator('[data-wt-report-card] table thead');
+            assert.equal(await heads.count(), 2);
+            for (const head of await heads.all()) {
+                assert.equal(await head.isVisible(), true);
+                const bounds = await head.boundingBox();
+                assert.ok(bounds && bounds.height > 10 && bounds.width > 100, 'Voucher column headers must be visible in print');
+                assert.match(await head.innerText(), /Debet\s+Kredit\s+Kontosaldo/);
+            }
+        }
         const pdf = await page.pdf({ path: out + '/' + name + '.pdf', format: 'A4', printBackground: true });
         assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
         assert.ok(pdf.length > 1000, 'Unexpectedly small PDF');
         // Chromium's uncompressed page dictionaries: short fixed fixtures must
         // fit on one page, with no trailing blank viewport page.
-        if (['saldobalans', 'balans', 'moms', 'verifikationer'].includes(name)) {
+        if (['saldobalans', 'balans', 'moms', 'verifikationer', 'resultat', 'huvudbok'].includes(name)) {
             assert.equal((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length, 1, 'Expected one page: ' + name);
         }
     } finally {
