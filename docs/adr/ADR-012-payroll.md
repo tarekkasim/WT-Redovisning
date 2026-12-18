@@ -586,3 +586,9 @@ finding and the GitHub issue.
   year view, because only runs with such an agreement need them. A rule a
   payslip needs that exists unchecked but is outside the checklist is named
   in the run's blockers with a link to the rules page.
+
+## WT: AGI whole-krona totals (2026-12-18)
+
+[Skatteverket's rounding instructions](https://www.skatteverket.se/foretag/arbetsgivare/lamnaarbetsgivardeklaration.4.41f1c61d16193087d7fcaeb.html) and position 131 238881-17/111 distinguish the declared amount from the salary ledger's öre. Group the whole-krona individual bases by the frozen contribution rate, split the youth cap on the person's monthly total and discard fractional kronor after calculating each rate group. Include fuel at (018 minus 098) divided by 1.2, dropping any fraction, and subtract the declared regional deduction (476). Sum individual withheld taxes for field 497. Save the actually exported totals in the submission record so the reconciliation faithfully shows the difference; do not alter approved payslips, posted vouchers, or historical submitted files. Block inconsistent or missing saved contribution classifications rather than applying a guessed rate.
+
+TODO(legal-verify): authority test of mixed rates, regional support basis/deduction, and fuel own-payment cases; the salary engine's existing fuel own-payment basis may differ from the declared one. The tax-account settlement and payment confirmation gate are not changed here. A real statement and an independently reviewed correction flow are necessary before live use.

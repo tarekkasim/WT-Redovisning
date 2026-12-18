@@ -4,8 +4,8 @@ Systemdokumentation och behandlingshistorik enligt bokföringslagen och BFNAR
 2013:2 (`AGENTS.md` §10). Dokumentet beskriver hur systemet faktiskt fungerar i
 den här versionen och uppdateras i varje ändring som påverkar bokföringen.
 
-- Version: 0.163
-- Datum: 2026-12-04
+- Version: 0.164
+- Datum: 2026-12-18
 - Omfattning: företag, kontoplan, räkenskapsår, verifikationsserier,
   verifikationer och bokföring, underlag, konteringsmallar, rättelser,
   kontroll av huvudboken, ingående balanser, SIE-export och SIE-import,
@@ -4938,7 +4938,20 @@ lönebeskeden låsta i databasen.
   (001, eller 274/275 för SINK och A-SINK), kryss för milersättning (050)
   och traktamente (051). Specifikationsnumret är den anställdes nummer, så
   att en rättelse ersätter rätt uppgift. Belopp anges i hela kronor utan
-  öre. Filen sparas med SHA-256 och valideras mot schemat när det finns
+  öre. Fält 487 beräknas på individuppgifternas hela kronor (011, 012,
+  013 och (018−098)/1,2 utan öre) med de avgiftssatser och eventuellt
+  ungdomstak som sparades vid lönekörningen. Underlagen summeras per sats
+  innan varje avgiftsbelopp avrundas nedåt; därefter dras deklarerat
+  regionalt stöd (476) av. Fält 497 summerar individuppgifternas skatt.
+  De två deklarerade beloppen sparas i öre i `agi_submissions` och visas
+  i avstämningen, separat från lönebeskedens och verifikationernas örebelopp.
+  Avvikelsen kontrolleras mot skattekontoutdraget och korrigeras inte i en
+  bokförd verifikation. Äldre inlämnade filer och belopp ändras inte.
+  Saknad eller motsägande sparad avgiftssats stoppar exporten. Källa:
+  [Skatteverket, Lämna arbetsgivardeklaration – Avrunda](https://www.skatteverket.se/foretag/arbetsgivare/lamnaarbetsgivardeklaration.4.41f1c61d16193087d7fcaeb.html)
+  och ställningstagande 131 238881-17/111. Kontroll mot testtjänsten,
+  regionalt stöds underlag och bokföring av eventuell differens återstår.
+  Filen sparas med SHA-256 och valideras mot schemat när det finns
   installerat. Statusen följs för hand: skapad, inlämnad (med kvittens­
   nummer), godkänd eller avvisad. En ny fil för en redan inlämnad månad är
   en rättelse: alla individuppgifter skickas om och den som inte längre
@@ -7191,3 +7204,4 @@ påverkar bokföringen och fakturan:
 | 0.161 | 2026-11-23 | Arkivpaketet får `kundfakturor/Prisuppgifter.csv` (avsnitt 7a, ADR-082 §5): hur varje fakturarads pris valdes (`price_source`, `price_explanation`) för årets utfärdade kund- och kreditfakturor, med kontrollsumma i manifestet. Ingenting bokförs och ingen verifikation, numrering eller hashkedja ändras; SIE är oförändrad. |
 | 0.162 | 2026-11-26 | Priser inklusive moms (ADR-082): en sparad rad från en prislista med priser inklusive moms vars momssats ändras får à-priset uträknat på nytt av det sparade bruttopriset med den nya momssatsen (avrundat nedåt, källan kvar), så att en konsument aldrig betalar mer än listpriset. Ett pris som skrivits för hand och rader från listor utan moms ändras inte. Ingenting bokförs och ingen verifikation, numrering eller hashkedja ändras. |
 | 0.163 | 2026-12-04 | Skattetabellernas sjunde kolumn (avsnittet om lönemodulen): öppna data med fältet "kolumn 7" läses in med sju kolumner, en textfil med sju kolumner bara för ett år med publicerad postbeskrivning (2023), och regeln "Skattetabellens kolumn efter födelseår" ger från 2027 kolumn 7 för personer födda 1960 i stället för lönekolumnerna 1 och 3 på anställdkortet, först när regeln är kontrollerad; en annan kolumn stoppar personens lön med ett besked. Skatteavdraget på 2710 kan därmed bli ett annat för dessa personer; verifikationens uppbyggnad, numrering och hashkedja ändras inte. |
+| 0.164 | 2026-12-18 | AGI (avsnitt 5b): huvuduppgiftens avgifter beräknas från deklarerade heltalsunderlag per avgiftssats, skatt summeras från individuppgifterna. Deklarationens belopp sparas separat från bokförda örebelopp så att avstämningen visar skillnaden. Inga lönebesked, bokförda verifikationer eller äldre inlämnade deklarationer ändras. |

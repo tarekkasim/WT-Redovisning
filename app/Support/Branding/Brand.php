@@ -32,6 +32,17 @@ final readonly class Brand
         return new self($color, $company->brand_accent_color ?? $color, $company->logo_path);
     }
 
+    /** Unbranded WT seller documents use navy; never replace the seller's own identity. */
+    public static function forCustomerDocument(Company $company): self
+    {
+        if (config('app.brand_name') === 'WT Redovisning'
+            && $company->brand_color === null && $company->brand_accent_color === null && $company->logo_path === null) {
+            return new self('#163B68', '#163B68', null);
+        }
+
+        return self::for($company);
+    }
+
     /**
      * The company's own colours for the app itself, as the accent palette
      * the interface is built on (50 lightest to 950 darkest, each as

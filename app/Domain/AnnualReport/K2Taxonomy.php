@@ -110,11 +110,9 @@ final class K2Taxonomy
     /**
      * Balance sheet lines (K2Schedule::BALANCE and the year's result).
      *
-     * - machinery: NONOX prints Maskiner och inventarier (BAS 1200–1279,
-     *   1290–1299) as one line; the K2 presentation has only the separate
-     *   MaskinerAndraTekniskaAnlaggningar and InventarierVerktygInstallationer.
-     *   The combined MaskinerInventarier exists in se-gen-base but no K2
-     *   linkbase uses it (only INK3), so it is not used (ADR-058 addendum E.2).
+     * - machinery and equipment use the distinct K2 concepts. The ambiguous
+     *   legacy/free accounts remain on an untagged residual line; do not
+     *   use the combined MaskinerInventarier concept (INK3 only).
      * - reserve: Reservfond och annat bundet eget kapital (2085–2089) spans
      *   Uppskrivningsfond, Reservfond and Bunden överkursfond.
      * - long_group / group_liabilities: one line for koncern-, intresse- and
@@ -123,8 +121,11 @@ final class K2Taxonomy
     public const array BALANCE = [
         'intangible' => 'se-gen-base:ImmateriellaAnlaggningstillgangar',
         'buildings' => 'se-gen-base:ByggnaderMark',
-        'machinery' => null,
+        'machinery' => 'se-gen-base:MaskinerAndraTekniskaAnlaggningar',
+        'equipment' => 'se-gen-base:InventarierVerktygInstallationer',
+        'machinery_unclassified' => null,
         'improvements' => 'se-gen-base:ForbattringsutgifterAnnansFastighet',
+        'other_tangible' => 'se-gen-base:OvrigaMateriellaAnlaggningstillgangar',
         'construction_in_progress' => 'se-gen-base:PagaendeNyanlaggningarForskottMateriellaAnlaggningstillgangar',
         'financial_fixed' => 'se-gen-base:FinansiellaAnlaggningstillgangar',
         'inventory' => 'se-gen-base:VarulagerMm',
@@ -179,7 +180,7 @@ final class K2Taxonomy
      * specification of changes in equity.)
      */
     public const array BALANCE_HIDDEN_SUBTOTALS = [
-        'se-gen-base:MateriellaAnlaggningstillgangar' => ['buildings', 'machinery', 'improvements', 'construction_in_progress'],
+        'se-gen-base:MateriellaAnlaggningstillgangar' => ['buildings', 'machinery', 'equipment', 'machinery_unclassified', 'improvements', 'other_tangible', 'construction_in_progress'],
         'se-gen-base:KortfristigaFordringar' => ['trade_receivables', 'other_receivables', 'prepaid'],
     ];
 
@@ -219,10 +220,37 @@ final class K2Taxonomy
      * The note per fixed asset line (AnnualAccounts::fixedAssetNotes). A
      * line without an entry has no note concepts that match the rows NONOX
      * prints: intangible assets are one line in NONOX and five notes in the
-     * taxonomy, machinery is split (see BALANCE), and the note on
+     * taxonomy, ambiguous legacy/free accounts are untagged, and the note on
      * construction in progress has no depreciation rows.
      */
     public const array FIXED_ASSET_NOTES = [
+        'machinery' => [
+            'acquisition' => 'se-gen-base:MaskinerAndraTekniskaAnlaggningarAnskaffningsvarden',
+            'additions' => 'se-gen-base:MaskinerAndraTekniskaAnlaggningarForandringAnskaffningsvardenInkop',
+            'acquisition_disposals' => 'se-gen-base:MaskinerAndraTekniskaAnlaggningarForandringAnskaffningsvardenForsaljningarUtrangeringar',
+            'depreciation' => 'se-gen-base:MaskinerAndraTekniskaAnlaggningarAvskrivningar',
+            'depreciation_disposals' => 'se-gen-base:MaskinerAndraTekniskaAnlaggningarForandringAvskrivningarAterfordaAvskrivningarForsaljningarRespUtrangeringar',
+            'charge' => 'se-gen-base:MaskinerAndraTekniskaAnlaggningarForandringAvskrivningarAretsAvskrivningar',
+            'book_value' => 'se-gen-base:MaskinerAndraTekniskaAnlaggningar',
+        ],
+        'equipment' => [
+            'acquisition' => 'se-gen-base:InventarierVerktygInstallationerAnskaffningsvarden',
+            'additions' => 'se-gen-base:InventarierVerktygInstallationerForandringAnskaffningsvardenInkop',
+            'acquisition_disposals' => 'se-gen-base:InventarierVerktygInstallationerForandringAnskaffningsvardenForsaljningarUtrangeringar',
+            'depreciation' => 'se-gen-base:InventarierVerktygInstallationerAvskrivningar',
+            'depreciation_disposals' => 'se-gen-base:InventarierVerktygInstallationerForandringAvskrivningarAterfordaAvskrivningarForsaljningarRespUtrangeringar',
+            'charge' => 'se-gen-base:InventarierVerktygInstallationerForandringAvskrivningarAretsAvskrivningar',
+            'book_value' => 'se-gen-base:InventarierVerktygInstallationer',
+        ],
+        'other_tangible' => [
+            'acquisition' => 'se-gen-base:OvrigaMateriellaAnlaggningstillgangarAnskaffningsvarden',
+            'additions' => 'se-gen-base:OvrigaMateriellaAnlaggningstillgangarForandringAnskaffningsvardenInkop',
+            'acquisition_disposals' => 'se-gen-base:OvrigaMateriellaAnlaggningstillgangarForandringAnskaffningsvardenForsaljningarUtrangeringar',
+            'depreciation' => 'se-gen-base:OvrigaMateriellaAnlaggningstillgangarAvskrivningar',
+            'depreciation_disposals' => 'se-gen-base:OvrigaMateriellaAnlaggningstillgangarForandringAvskrivningarAterfordaAvskrivningarForsaljningarRespUtrangeringar',
+            'charge' => 'se-gen-base:OvrigaMateriellaAnlaggningstillgangarForandringAvskrivningarAretsAvskrivningar',
+            'book_value' => 'se-gen-base:OvrigaMateriellaAnlaggningstillgangar',
+        ],
         'buildings' => [
             'acquisition' => 'se-gen-base:ByggnaderMarkAnskaffningsvarden',
             'additions' => 'se-gen-base:ByggnaderMarkForandringAnskaffningsvardenInkop',
@@ -342,6 +370,27 @@ final class K2Taxonomy
         'se-gen-base:AretsResultat' => ['duration', 'credit', 'monetary'],
         'se-gen-base:ImmateriellaAnlaggningstillgangar' => ['instant', 'debit', 'monetary'],
         'se-gen-base:ByggnaderMark' => ['instant', 'debit', 'monetary'],
+        'se-gen-base:MaskinerAndraTekniskaAnlaggningarAnskaffningsvarden' => ['instant', 'debit', 'monetary'],
+        'se-gen-base:MaskinerAndraTekniskaAnlaggningarForandringAnskaffningsvardenInkop' => ['duration', null, 'monetary'],
+        'se-gen-base:MaskinerAndraTekniskaAnlaggningarForandringAnskaffningsvardenForsaljningarUtrangeringar' => ['duration', null, 'monetary'],
+        'se-gen-base:MaskinerAndraTekniskaAnlaggningarAvskrivningar' => ['instant', 'credit', 'monetary'],
+        'se-gen-base:MaskinerAndraTekniskaAnlaggningarForandringAvskrivningarAterfordaAvskrivningarForsaljningarRespUtrangeringar' => ['duration', null, 'monetary'],
+        'se-gen-base:MaskinerAndraTekniskaAnlaggningarForandringAvskrivningarAretsAvskrivningar' => ['duration', null, 'monetary'],
+        'se-gen-base:MaskinerAndraTekniskaAnlaggningar' => ['instant', 'debit', 'monetary'],
+        'se-gen-base:InventarierVerktygInstallationerAnskaffningsvarden' => ['instant', 'debit', 'monetary'],
+        'se-gen-base:InventarierVerktygInstallationerForandringAnskaffningsvardenInkop' => ['duration', null, 'monetary'],
+        'se-gen-base:InventarierVerktygInstallationerForandringAnskaffningsvardenForsaljningarUtrangeringar' => ['duration', null, 'monetary'],
+        'se-gen-base:InventarierVerktygInstallationerAvskrivningar' => ['instant', 'credit', 'monetary'],
+        'se-gen-base:InventarierVerktygInstallationerForandringAvskrivningarAterfordaAvskrivningarForsaljningarRespUtrangeringar' => ['duration', null, 'monetary'],
+        'se-gen-base:InventarierVerktygInstallationerForandringAvskrivningarAretsAvskrivningar' => ['duration', null, 'monetary'],
+        'se-gen-base:InventarierVerktygInstallationer' => ['instant', 'debit', 'monetary'],
+        'se-gen-base:OvrigaMateriellaAnlaggningstillgangarAnskaffningsvarden' => ['instant', 'debit', 'monetary'],
+        'se-gen-base:OvrigaMateriellaAnlaggningstillgangarForandringAnskaffningsvardenInkop' => ['duration', null, 'monetary'],
+        'se-gen-base:OvrigaMateriellaAnlaggningstillgangarForandringAnskaffningsvardenForsaljningarUtrangeringar' => ['duration', null, 'monetary'],
+        'se-gen-base:OvrigaMateriellaAnlaggningstillgangarAvskrivningar' => ['instant', 'credit', 'monetary'],
+        'se-gen-base:OvrigaMateriellaAnlaggningstillgangarForandringAvskrivningarAterfordaAvskrivningarForsaljningarRespUtrangeringar' => ['duration', null, 'monetary'],
+        'se-gen-base:OvrigaMateriellaAnlaggningstillgangarForandringAvskrivningarAretsAvskrivningar' => ['duration', null, 'monetary'],
+        'se-gen-base:OvrigaMateriellaAnlaggningstillgangar' => ['instant', 'debit', 'monetary'],
         'se-gen-base:ForbattringsutgifterAnnansFastighet' => ['instant', 'debit', 'monetary'],
         'se-gen-base:PagaendeNyanlaggningarForskottMateriellaAnlaggningstillgangar' => ['instant', 'debit', 'monetary'],
         'se-gen-base:MateriellaAnlaggningstillgangar' => ['instant', 'debit', 'monetary'],

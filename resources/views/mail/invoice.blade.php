@@ -3,7 +3,7 @@
 <html lang="sv">
 <body style="font-family: -apple-system, 'Segoe UI', sans-serif; color: #1f2933; line-height: 1.5;">
     @if(config('app.brand_name') === 'WT Redovisning')
-        <div style="max-width: 600px; margin: 0 auto; padding: 24px; border-top: 4px solid {{ App\Support\Branding\Brand::for($company)->accentText() }};">
+        <div style="max-width: 600px; margin: 0 auto; padding: 24px; border-top: 4px solid {{ App\Support\Branding\Brand::forCustomerDocument($company)->accentText() }};">
         <p style="font-size: 20px; font-weight: 700; margin: 0 0 24px;">{{ $company_name }}</p>
     @endif
     <p>{{ __('Hej!') }}</p>

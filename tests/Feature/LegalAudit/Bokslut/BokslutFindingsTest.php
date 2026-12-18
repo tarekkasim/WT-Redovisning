@@ -158,7 +158,7 @@ it('#88: puts 1120 Förbättringsutgifter på annans fastighet and 1280 Pågåen
     // 2 000 + 9 000 + 4 000 = 15 000 of fixed assets, on three lines.
     expect($fixed['improvements']['amount'])->toBe(200_000)
         ->and($fixed['construction_in_progress']['amount'])->toBe(900_000)
-        ->and($fixed['machinery']['amount'])->toBe(400_000)
+        ->and($fixed['equipment']['amount'])->toBe(400_000)
         ->and($fixed->sum('amount'))->toBe(1_500_000);
 });
 

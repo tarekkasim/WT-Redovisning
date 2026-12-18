@@ -13,6 +13,8 @@ Varje månad som företaget betalar ut lön lämnar det en arbetsgivardeklaratio
 
 Deklarationen gäller den månad lönen **betalas ut**, inte den månad den är intjänad. En lön för oktober som betalas ut den 25 oktober deklareras alltså för oktober.
 
+AGI anger hela kronor. Avgifterna räknas på individuppgifternas deklarerade belopp och avrundas per avgiftssats. Därför kan avstämningen visa en skillnad mot lönebeskeden och bokföringens örebelopp. Kontrollera skillnaden mot Skatteverkets besked och skattekontoutdrag; ändra inte en redan bokförd verifikation.
+
 ![Arbetsgivardeklarationerna per månad med skatt, avgifter och status. Beloppen är demodata.](/bilder/manual/lon/arbetsgivardeklaration.webp)
 
 ## Innan du börjar

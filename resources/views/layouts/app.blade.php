@@ -7,6 +7,7 @@
 
         @php
             $layoutCompany = auth()->user()?->currentCompany();
+            $wtReportPrint = config('app.brand_name') === 'WT Redovisning' && request()->routeIs('accounting.reports', 'vat.index');
             // The spotlight searches the whole company: not for a member limited to cost centres or projects (ADR-081 gap 10).
             $layoutSearch = $layoutCompany !== null && ! App\Support\Tenancy\DimensionScope::limits(auth()->user(), $layoutCompany);
             // Every page is named after its own heading (WCAG 2.4.2); a page may pass its own title.
@@ -24,6 +25,10 @@
         <!-- Styles -->
         @livewireStyles
 
+        @if($wtReportPrint)
+            <style data-wt-print-page>@page { margin: 12mm; }</style>
+        @endif
+
         @php
             // The client side of a company linked to an accounting firm sees the firm's colours (ADR-030).
             $layoutBrand = $layoutCompany ? App\Support\Branding\FirmBranding::forViewer(auth()->user(), $layoutCompany) : null;
@@ -34,7 +39,7 @@
             <style>:root { @foreach($palette as $shade => $rgb)--accent-{{ $shade }}: {{ $rgb }}; @endforeach }</style>
         @endif
     </head>
-    <body class="font-sans antialiased bg-paper text-gray-900">
+    <body class="font-sans antialiased bg-paper text-gray-900" @if($wtReportPrint) data-wt-report-print="true" @endif>
         <a href="#main" class="nx-skip-link">{{ __('Hoppa till innehållet') }}</a>
         <x-ui.toaster />
 
@@ -44,7 +49,7 @@
             <x-spotlight.dialog />
         @endif
 
-        <div class="min-h-screen bg-paper lg:pl-72">
+        <div class="min-h-screen bg-paper lg:pl-72" data-wt-print-shell>
             @if($layoutSearch)
                 {{-- Desktop top bar: the spotlight search (ADR-026). On small screens it is an icon in the dark bar. --}}
                 <div data-sticky-bar class="sticky top-0 z-20 hidden items-center border-b border-stone-200/70 bg-paper/90 px-10 py-3 backdrop-blur lg:flex">
@@ -65,7 +70,9 @@
                 {{ $slot }}
 
                 {{-- Företagsguiden's tips about this page (ADR-051). --}}
-                <x-guide.tips :company="$layoutCompany" />
+                @if(config('app.brand_name') !== 'WT Redovisning')
+                    <x-guide.tips :company="$layoutCompany" />
+                @endif
             </main>
 
             {{-- For support: which version and build the user is on. --}}

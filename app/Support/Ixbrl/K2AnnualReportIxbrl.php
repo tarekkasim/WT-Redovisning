@@ -66,6 +66,39 @@ final class K2AnnualReportIxbrl
 
         $missing = $writer->missing();
 
+        if ($data['unmappedAssetAccounts'] !== []) {
+            $missing[] = __('Konton').': '.implode(', ', $data['unmappedAssetAccounts']);
+        }
+
+        // The printed comparative line must agree with the note's separately rounded
+        // opening acquisition and depreciation amounts; otherwise the XBRL calculations
+        // can contradict one another. Do not silently change a comparative figure.
+        /** @var list<array{lines: list<array{key: string, label: string, previous: int}>}> $sections */
+        $sections = $data['balance']['sections'];
+        /** @var list<array{key: string, label: string, acquisition: array{opening: int}, depreciation: array{opening: int}}> $fixedAssets */
+        $fixedAssets = $data['fixedAssets'];
+        $lines = [];
+        $notes = [];
+
+        foreach ($sections as $section) {
+            foreach ($section['lines'] as $line) {
+                $lines[$line['key']] = $line;
+            }
+        }
+
+        foreach ($fixedAssets as $note) {
+            $notes[$note['key']] = $note;
+        }
+
+        foreach (['machinery', 'equipment', 'other_tangible'] as $key) {
+            $line = $lines[$key] ?? null;
+            $note = $notes[$key] ?? null;
+
+            if (($line['previous'] ?? 0) !== (($note['acquisition']['opening'] ?? 0) - ($note['depreciation']['opening'] ?? 0))) {
+                $missing[] = __('Ingående balanser').': '.($line['label'] ?? $note['label'] ?? $key);
+            }
+        }
+
         if (! filled($report->business_description)) {
             array_unshift($missing, __('Allmänt om verksamheten (texten saknas)'));
         }

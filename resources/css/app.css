@@ -263,3 +263,78 @@ input:where([type='checkbox']):indeterminate {
         font-size: 1rem;
     }
 }
+
+
+/* Only WT's ledger and VAT printouts: paper is a document, not the app
+ * viewport. Keep company warnings, report contents and accounting labels. */
+@media print {
+    html:has(body[data-wt-report-print]),
+    body[data-wt-report-print] {
+        height: auto;
+        min-height: 0;
+        margin: 0;
+        background: #fff;
+        color: #172033;
+    }
+
+    body[data-wt-report-print] > :not([data-wt-print-shell]),
+    body[data-wt-report-print] [data-sticky-bar],
+    body[data-wt-report-print] [data-guide-tips],
+    body[data-wt-report-print] [data-wt-print-shell] > footer {
+        display: none !important;
+    }
+
+    body[data-wt-report-print] [data-wt-print-shell] {
+        height: auto;
+        min-height: 0;
+        padding: 0;
+        background: #fff;
+    }
+
+    body[data-wt-report-print] [data-wt-report-content] {
+        width: 100%;
+        padding: 0;
+        background: #fff;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] {
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] .overflow-x-auto {
+        overflow: visible;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] table {
+        width: 100%;
+        font-size: 9.5pt;
+        line-height: 1.25;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] :is(th, td) {
+        position: static;
+        padding-block: 3px;
+    }
+
+    /* A report's grand total belongs at the end of its data, not in a
+     * repeating print footer (Chromium may otherwise strand it on another page). */
+    body[data-wt-report-print] [data-wt-report-card] tfoot {
+        display: table-row-group;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] tr {
+        break-inside: avoid;
+    }
+
+    /* A short voucher should travel with its reference and headings. A
+     * voucher larger than a page can still fragment at row boundaries. */
+    body[data-wt-report-print] [data-wt-report-card] [data-wt-print-voucher] {
+        break-inside: avoid;
+    }
+
+    body[data-wt-report-print] [data-wt-report-card] :is(h2, h3) {
+        break-after: avoid;
+    }
+}

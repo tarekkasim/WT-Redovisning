@@ -2,6 +2,10 @@
 <!doctype html>
 <html lang="sv">
 <body style="font-family: -apple-system, 'Segoe UI', sans-serif; color: #1f2933; line-height: 1.5;">
+    @if(config('app.brand_name') === 'WT Redovisning')
+        <div style="max-width: 600px; margin: 0 auto; padding: 24px; border-top: 4px solid {{ App\Support\Branding\Brand::forCustomerDocument($company)->accentText() }};">
+        <p style="font-size: 20px; font-weight: 700; margin: 0 0 24px;">{{ $company_name }}</p>
+    @endif
     <p>{{ __('Hej!') }}</p>
     <p>{{ __('Vi har inte fått betalt för faktura :number, som förföll :due. Det är kanske bara förbisett.', ['number' => $invoice->isImported() ? $invoice->external_ref : $invoice->number, 'due' => $invoice->due_date->toDateString()]) }}</p>
     <table style="border-collapse: collapse; margin: 1em 0;">
@@ -17,5 +21,8 @@
         <p>{{ __('Fakturan finns som PDF i det här mejlet. Har du redan betalat kan du bortse från påminnelsen. Har du frågor, svara på det här mejlet.') }}</p>
     @endif
     <p>{{ __('Med vänliga hälsningar') }}<br>{{ $company_name }}</p>
+    @if(config('app.brand_name') === 'WT Redovisning')
+        </div>
+    @endif
 </body>
 </html>

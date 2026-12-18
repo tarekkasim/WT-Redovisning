@@ -73,7 +73,9 @@ it('reconciles payslips with the declaration and the salary voucher', function (
     expect($row['period'])->toBe('2026-03')
         ->and($row['declared_tax_ore'])->toBe($row['payslip_tax_ore'])
         ->and($row['booked_tax_ore'])->toBe($row['payslip_tax_ore'])
-        ->and($row['declared_contributions_ore'])->toBe($row['payslip_contributions_ore'])
+        // The declaration states 10 054 whole kronor, the voucher keeps 10 054.40.
+        ->and($row['declared_contributions_ore'])->toBe(1_005_400)
+        ->and($row['payslip_contributions_ore'])->toBe(1_005_440)
         ->and($row['booked_contributions_ore'])->toBe($row['payslip_contributions_ore']);
 });
 
