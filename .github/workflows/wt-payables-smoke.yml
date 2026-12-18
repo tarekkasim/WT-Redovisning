@@ -1,0 +1,91 @@
+name: WT payables acceptance
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/wt-payables-smoke.yml'
+      - 'app/**'
+      - 'config/**'
+      - 'database/**'
+      - 'resources/**'
+      - 'routes/**'
+      - 'tests/**'
+      - 'composer.lock'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    name: Isolated payables and reconciliation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: nonox_test_wt_payables
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: nonox_test_wt_payables
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      MAIL_MAILER: array
+      QUEUE_CONNECTION: sync
+      NONOX_BANKING_DRIVER: ''
+      SKATTEVERKET_ENVIRONMENT: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, intl, bcmath
+          coverage: none
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci && npm run build
+      - name: Initialise an empty runner-local PostgreSQL database
+        run: |
+          test "$DB_HOST" = 127.0.0.1
+          test "$DB_PORT" = 5432
+          test "$DB_DATABASE" = nonox_test_wt_payables
+          test -z "${DB_URL:-}${DB_MIGRATION_URL:-}${DB_MIGRATION_HOST:-}${DB_MIGRATION_PORT:-}${DB_MIGRATION_USERNAME:-}"
+          cp .env.example .env
+          php artisan key:generate
+          DB_DATABASE=nonox_test_wt_payables php artisan migrate --force
+      - name: Check formatting of acceptance test
+        run: vendor/bin/pint --test tests/Feature/Payables/WorkTaskerPayablesAcceptanceTest.php
+      - name: Integrated accounting acceptance (both accounting methods)
+        run: PGTZ=UTC DB_DATABASE=nonox_test_wt_payables vendor/bin/pest tests/Feature/Payables/WorkTaskerPayablesAcceptanceTest.php
+      - name: Focused regression tests
+        run: |
+          PGTZ=UTC DB_DATABASE=nonox_test_wt_payables vendor/bin/pest \
+            tests/Feature/Payables/SupplierInvoicesTest.php \
+            tests/Feature/Payables/PaymentBatchesTest.php \
+            tests/Feature/Payables/PaymentBatchApprovalTest.php \
+            tests/Feature/Payables/PaymentResponsesTest.php \
+            tests/Feature/Approval/ApprovalEngineTest.php \
+            tests/Feature/Invoicing/IncomingPaymentsTest.php \
+            tests/Feature/Invoicing/WorkTaskerInvoiceAcceptanceTest.php \
+            tests/Feature/Banking/BankReconciliationTest.php \
+            tests/Feature/Vat/VatTest.php
