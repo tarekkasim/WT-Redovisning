@@ -236,10 +236,12 @@ it('takes WT users to the relevant help topic with no change to the original man
     foreach ([
         'accounting.vouchers.index' => 'bokforing',
         'accounting.reports' => 'rapporter',
+        'accounting.ledgers' => 'rapporter',
         'accounting.sieImports.index' => 'sie',
         'invoicing.invoices.index' => 'fakturering',
         'vat.index' => 'moms',
         'accounting.annualReport' => 'bokslut',
+        'accounting.projectWip' => 'bokslut',
         'documents.all' => 'dokument',
         'payroll.index' => 'lon',
         'teams.show' => 'installningar',
