@@ -166,8 +166,8 @@ final class AgiDeclaration
             throw self::invalidRates();
         }
 
-        $basis = $individual->cashKronor + $individual->otherBenefitsKronor + $individual->carBenefitKronor
-            + BigDecimal::of($fuel)->multipliedBy(5)->dividedBy(6, 0, RoundingMode::Down)->toInt();
+        $fuelBasis = BigDecimal::of($fuel)->multipliedBy(5)->dividedBy(6, 0, RoundingMode::Down)->toInt();
+        $basis = $individual->cashKronor + $individual->otherBenefitsKronor + $individual->carBenefitKronor + $fuelBasis;
 
         if ($basis === 0) {
             return [];

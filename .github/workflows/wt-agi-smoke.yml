@@ -63,6 +63,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Changed AGI file style (verbose on failure)
+        run: vendor/bin/pint --test -vvv app/Modules/Payroll/Support/Agi/AgiDeclaration.php
       - run: npm ci && npm run build
       - name: Initialise an empty runner-local PostgreSQL database
         run: |
