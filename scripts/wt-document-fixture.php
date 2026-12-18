@@ -26,6 +26,7 @@ use App\Support\Tenancy\CurrentCompany;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoCompanySeeder;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -44,7 +45,7 @@ require __DIR__.'/../vendor/autoload.php';
 $app = require __DIR__.'/../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-if (! $app->environment('local')
+if ($app->environment('local') === false
     || config('database.default') !== 'pgsql'
     || config('database.connections.pgsql.url')
     || config('database.connections.pgsql.host') !== '127.0.0.1'
@@ -57,7 +58,7 @@ if (! $app->environment('local')
 
 function documentCheck(bool $condition, string $message): void
 {
-    if (! $condition) {
+    if ($condition === false) {
         throw new RuntimeException($message);
     }
 }
@@ -70,7 +71,7 @@ documentCheck($company !== null && $company->org_number === DemoCompanySeeder::D
 Auth::setUser($user);
 
 $directory = __DIR__.'/../wt-documents-preview';
-if (! is_dir($directory)) {
+if (is_dir($directory) === false) {
     mkdir($directory);
 }
 
@@ -80,7 +81,7 @@ $manifest = CurrentCompany::run($company, function () use ($user, $company, $dir
     $date = FiscalYear::query()->sole()->start_date->addDays(20);
     $today = $date->addDays(30);
     CarbonImmutable::setTestNow($today);
-    \Illuminate\Support\Carbon::setTestNow($today);
+    Carbon::setTestNow($today);
 
     $customer = app(SaveCustomer::class)($user, $company, [
         'name' => 'WT Testkund AB', 'email' => 'kund@example.test',
@@ -106,7 +107,7 @@ $manifest = CurrentCompany::run($company, function () use ($user, $company, $dir
     ], $creditDraft);
     $credit = app(IssueInvoice::class)($user, $creditDraft)->fresh();
     $invoice->refresh();
-    documentCheck($credit->total_ore->ore === -50000 && $invoice->remaining()->ore === 72400, 'Incorrect partial credit or remaining amount.');
+    documentCheck($credit->total_ore->ore === -50_000 && $invoice->remaining()->ore === 72400, 'Incorrect partial credit or remaining amount.');
     $creditPdf = IssuedInvoicePdf::get($credit);
     documentCheck($creditPdf['stored'], 'Credit invoice PDF is not stored.');
     file_put_contents($directory.'/kreditfaktura.pdf', $creditPdf['bytes']);
@@ -115,7 +116,7 @@ $manifest = CurrentCompany::run($company, function () use ($user, $company, $dir
     $reminderMail = new ReminderMail($invoice, $reminder, $company);
     $invoiceMail = new InvoiceMail($invoice, $company);
     documentCheck($reminderMail->attachments()[0]->as === InvoicePdf::filename($invoice) && $invoiceMail->attachments()[0]->as === InvoicePdf::filename($invoice), 'Wrong invoice attachment.');
-    if (! $company->isTestCompany()) {
+    if ($company->isTestCompany() === false) {
         Mail::assertSent(ReminderMail::class, fn (ReminderMail $mail): bool => $mail->hasTo('kund@example.test'));
     }
     $reminderMail->assertHasAttachedData($original['bytes'], InvoicePdf::filename($invoice), ['mime' => 'application/pdf']);
@@ -165,7 +166,7 @@ $manifest = CurrentCompany::run($company, function () use ($user, $company, $dir
         'invoice_sha256' => hash('sha256', $original['bytes']),
         'invoice_unchanged' => true,
         'invoice_total_ore' => 122400,
-        'credit_total_ore' => -50000,
+        'credit_total_ore' => -50_000,
         'reminder_total_ore' => 72400,
         'long_rows' => 50,
     ];

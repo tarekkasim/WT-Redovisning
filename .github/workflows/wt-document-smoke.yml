@@ -66,6 +66,8 @@ jobs:
           extensions: pdo_pgsql, intl, bcmath
           coverage: none
       - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Check document fixture formatting
+        run: vendor/bin/pint --test -v scripts/wt-document-fixture.php
       - name: Initialise an empty runner-local database
         run: |
           test "$DB_HOST" = 127.0.0.1
