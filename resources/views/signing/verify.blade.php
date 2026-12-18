@@ -7,14 +7,14 @@
     <meta name="referrer" content="no-referrer">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ __('Kontrollera ett signerat dokument') }}</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('brand/nonox-icon.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset(config('app.brand_name') === 'WT Redovisning' ? 'brand/wt-redovisning-icon.svg' : 'brand/nonox-icon.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/verify.js'])
 </head>
 <body class="bg-stone-100 font-sans text-gray-900 antialiased">
     <main id="main" class="mx-auto max-w-xl px-4 pb-16 pt-10 sm:pt-16" data-verify data-verify-url="{{ route('signing.verifyCheck') }}" data-verify-text="{{ json_encode($text, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) }}" data-testid="verify-page">
         <div class="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-stone-200 sm:p-8">
             <h1 class="text-2xl font-bold tracking-tight">{{ __('Kontrollera ett signerat dokument') }}</h1>
-            <p class="mt-3 text-gray-700">{{ __('Välj en PDF-fil för att kontrollera att den är oförändrad jämfört med ett dokument som NONOX har sparat. Sidan kontrollerar inte vem som har skrivit under eller om en underskrift är giltig.') }}</p>
+            <p class="mt-3 text-gray-700">{{ __('Välj en PDF-fil för att kontrollera att den är oförändrad jämfört med ett dokument som :program har sparat. Sidan kontrollerar inte vem som har skrivit under eller om en underskrift är giltig.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
 
             <p class="mt-4 rounded-lg bg-stone-50 p-3 text-sm text-gray-700 ring-1 ring-stone-200" data-testid="verify-privacy">
                 {{ __('Filen lämnar aldrig din enhet. Din webbläsare räknar ut dess kontrollsumma (SHA-256), och bara de 64 tecknen skickas hit.') }}
@@ -38,7 +38,7 @@
                 <p class="mt-4 text-sm text-red-700">{{ __('Sidan behöver JavaScript för att kunna räkna ut filens kontrollsumma på din enhet.') }}</p>
             </noscript>
         </div>
-        <p class="mt-8 text-center text-xs text-gray-600">NONOX</p>
+        <p class="mt-8 text-center text-xs text-gray-600">{{ config('app.brand_name', 'NONOX') }}</p>
     </main>
 </body>
 </html>

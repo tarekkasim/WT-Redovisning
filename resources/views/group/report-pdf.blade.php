@@ -26,6 +26,9 @@
     .sum td { font-weight: bold; border-top: 0.3mm solid #9aa5b1; }
     .total td { font-weight: bold; border-top: 0.4mm solid #1f2933; }
     footer { position: fixed; bottom: -12mm; left: 0; right: 0; font-size: 7pt; color: #616e7c; border-top: 0.2mm solid #cbd2d9; padding-top: 1.5mm; }
+    @if(config('app.brand_name') === 'WT Redovisning')
+        h1, h2 { color: #163B68; }
+    @endif
 </style>
 </head>
 <body>
@@ -42,7 +45,7 @@
     </p>
     <p class="muted">{{ __('Rapporterna visar en sparad konsolidering: företagens egen bokföring summerad efter koncernens kontomappning, med de elimineringar som är godkända i koncernjournalen för samma period. De är ett internt underlag och inte en koncernredovisning, och ingenting bokförs i något av företagen.') }}</p>
     @if(! $report['intact'] || ! $report['entries_intact'] || ! $report['consistent'])
-        <p class="warning">{{ __('Körningen eller koncernjournalen stämmer inte med sina kontrollsummor. Använd inte siffrorna och kontakta den som driver NONOX.') }}</p>
+        <p class="warning">{{ __('Körningen eller koncernjournalen stämmer inte med sina kontrollsummor. Använd inte siffrorna och kontakta den som driver :program.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
     @endif
     @if($report['preliminary'])
         <p>{{ __('Körningen är preliminär: minst ett av företagen har inte låst perioden eller stängt räkenskapsåret, så siffrorna kan ändras.') }}</p>

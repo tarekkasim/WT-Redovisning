@@ -151,3 +151,74 @@ it('does not show original operator pages even if the upstream landing flag is e
     $this->get(route('robots'))->assertOk()->assertContent("User-agent: *\nDisallow: /\n");
     $this->get(route('sitemap'))->assertOk()->assertDontSee('<loc>', false);
 });
+
+it('offers branded help without making the original manual public', function () {
+    config(['app.brand_name' => 'WT Redovisning', 'app.landing.enabled' => true]);
+
+    $this->get(route('wt.help'))->assertRedirect(route('login'));
+    $this->get(route('guide.home'))->assertNotFound();
+    $user = User::factory()->withCompany()->create();
+    $this->actingAs($user)->get(route('wt.help'))->assertOk()
+        ->assertSee('Hjälp med WT Redovisning')
+        ->assertSee('Bokföring')
+        ->assertDontSee('NONOX')
+        ->assertDontSee('AGPL-3.0');
+    expect(App\Support\Manual\Manual::helpUrl('dashboard'))->toBe(route('wt.help'));
+    $this->get(route('manual.home'))->assertNotFound();
+    $this->get(route('guide.home'))->assertOk();
+    $this->get(route('developers.home'))->assertNotFound();
+});
+
+it('keeps the original manual on another installation', function () {
+    config(['app.brand_name' => 'NONOX', 'app.landing.enabled' => true]);
+    $user = User::factory()->withCompany()->create();
+
+    $this->actingAs($user)->get(route('wt.help'))->assertNotFound();
+    expect(App\Support\Manual\Manual::enabled())->toBeTrue();
+});
+
+it('shows the instance name in document guidance and preserves the original default', function () {
+    $user = User::factory()->withCompany()->create();
+    config(['app.brand_name' => 'WT Redovisning']);
+    $this->actingAs($user)->get(route('documents.all'))->assertOk()
+        ->assertSee('Företagets egna dokument och filerna i övriga delar av WT Redovisning')
+        ->assertDontSee('Företagets egna dokument och filerna i övriga delar av NONOX');
+
+    config(['app.brand_name' => 'NONOX']);
+    $this->get(route('documents.all'))->assertOk()
+        ->assertSee('Företagets egna dokument och filerna i övriga delar av NONOX');
+});
+
+it('renders navy headings only for WT internal reports without changing accounting values', function () {
+    $user = User::factory()->withCompany()->create();
+    $data = [
+        'company' => $user->currentCompany(),
+        'table' => (object) ['title' => 'Resultatrapport', 'subtitle' => 'Testperiod', 'header' => ['Konto', 'Belopp']],
+        'rows' => [[['figure' => false, 'text' => '3000'], ['figure' => true, 'text' => '123,45']]],
+    ];
+
+    config(['app.brand_name' => 'WT Redovisning']);
+    expect(view('analysis.report-pdf', $data)->render())->toContain('h1, h2 { color: #163B68; }')->toContain('123,45');
+
+    config(['app.brand_name' => 'NONOX']);
+    expect(view('analysis.report-pdf', $data)->render())->not->toContain('h1, h2 { color: #163B68; }')->toContain('123,45');
+});
+
+it('brands module names while keeping their keys stable', function () {
+    config(['app.brand_name' => 'WT Redovisning']);
+    $ai = new App\Modules\Ai\AiModule;
+    $api = new App\Modules\Connect\ConnectModule;
+    $saas = new App\Modules\Saas\SaasModule;
+
+    expect($ai->name())->toBe('WT Redovisning AI')
+        ->and($ai->key())->toBe('ai')
+        ->and($api->name())->toBe('WT Redovisning API')
+        ->and($api->key())->toBe('connect')
+        ->and($saas->name())->toBe('WT Redovisning SaaS')
+        ->and($saas->key())->toBe('saas');
+
+    config(['app.brand_name' => 'NONOX']);
+    expect($ai->name())->toBe('NONOX AI')
+        ->and($api->name())->toBe('NONOX API')
+        ->and($saas->name())->toBe('NONOX SaaS');
+});

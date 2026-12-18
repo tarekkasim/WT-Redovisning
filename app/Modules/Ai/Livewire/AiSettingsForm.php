@@ -95,7 +95,7 @@ class AiSettingsForm extends Component
             'read_employee_receipts' => $this->readEmployeeReceipts,
         ]);
         $this->apiKey = '';
-        $this->toast(__('NONOX AI använder nu :provider.', ['provider' => $provider->label()]));
+        $this->toast(__(':program AI använder nu :provider.', ['program' => config('app.brand_name', 'NONOX'), 'provider' => $provider->label()]));
     }
 
     public function render(): View

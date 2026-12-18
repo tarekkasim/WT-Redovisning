@@ -99,7 +99,7 @@ final class PeppolModule implements Module
 
         return AccessPoints::isConfigured()
             ? ModuleCheck::allow()
-            : new ModuleCheck(blockers: [__('Peppol är inte inställt på den här installationen. Den som driftar NONOX behöver ett avtal med en Peppol-operatör (accesspunkt).')]);
+            : new ModuleCheck(blockers: [__('Peppol är inte inställt på den här installationen. Den som driftar :program behöver ett avtal med en Peppol-operatör (accesspunkt).', ['program' => config('app.brand_name', 'NONOX')])]);
     }
 
     public function canDisable(Company $company): ModuleCheck

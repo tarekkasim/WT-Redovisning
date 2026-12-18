@@ -1,7 +1,7 @@
 @php($kr = fn (int $ore): string => App\Support\Money\Money::ofOre($ore)->format())
 <div class="space-y-6">
     <x-ui.card>
-        <p class="text-sm text-gray-600">{{ __('Underlaget visar lön och premier per anställd för lönekörningar som är attesterade och betalas ut under månaden. Arbetarnas lön rapporteras till Fora varje månad, tjänstemännens lön och ITP till Collectum. NONOX skickar ingenting själv: ladda ner underlaget och rapportera i Foras och Collectums egna tjänster. Filen innehåller personnummer, och varje nedladdning loggas.') }}</p>
+        <p class="text-sm text-gray-600">{{ __('Underlaget visar lön och premier per anställd för lönekörningar som är attesterade och betalas ut under månaden. Arbetarnas lön rapporteras till Fora varje månad, tjänstemännens lön och ITP till Collectum. :program skickar ingenting själv: ladda ner underlaget och rapportera i Foras och Collectums egna tjänster. Filen innehåller personnummer, och varje nedladdning loggas.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
         <x-ui.field for="report_month" :label="__('Utbetalningsmånad')" class="mt-4">
             <input id="report_month" type="month" wire:model.live="month" value="{{ $selectedMonth }}" class="mt-1 block w-44 border-gray-300 focus:border-accent-500 focus:ring-accent-500 rounded-lg shadow-xs tabular-nums">
         </x-ui.field>

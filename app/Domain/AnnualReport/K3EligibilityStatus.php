@@ -22,7 +22,7 @@ enum K3EligibilityStatus: string
             self::K2Allowed => __('Företaget får välja K2 eller K3'),
             self::K3Required => __('Företaget ska tillämpa K3'),
             self::Undetermined => __('Uppgifter saknas för att avgöra om K2 får användas'),
-            self::NotAssessed => __('NONOX bedömer inte K2-villkoren för det här året'),
+            self::NotAssessed => __(':program bedömer inte K2-villkoren för det här året', ['program' => config('app.brand_name', 'NONOX')]),
         };
     }
 }

@@ -48,7 +48,7 @@ class PortalMail extends Mailable
     public function envelope(): Envelope
     {
         $company = $this->company();
-        $name = $company === null ? 'NONOX' : ($company->legal_name ?: $company->name);
+        $name = $company === null ? (string) config('app.brand_name', 'NONOX') : ($company->legal_name ?: $company->name);
 
         return new Envelope(
             from: new Address((string) config('mail.from.address'), $name),
@@ -69,8 +69,8 @@ class PortalMail extends Mailable
         return new Content(view: 'portal::mail.portal', with: [
             'kind' => $this->kind,
             'company' => $company,
-            'companyName' => $company === null ? 'NONOX' : ($company->legal_name ?: $company->name),
-            'color' => $company === null ? Brand::DEFAULT_COLOR : Brand::readable(Brand::for($company)->color),
+            'companyName' => $company === null ? (string) config('app.brand_name', 'NONOX') : ($company->legal_name ?: $company->name),
+            'color' => $company === null ? (config('app.brand_name') === 'WT Redovisning' ? '#163B68' : Brand::DEFAULT_COLOR) : Brand::readable(Brand::for($company)->color),
             'url' => $this->url,
             'code' => $this->code,
             'extra' => $this->extra,

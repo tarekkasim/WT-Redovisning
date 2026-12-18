@@ -88,7 +88,17 @@ try {
             }
             await assertNoOverflow(page, width);
             await page.screenshot({ path: `${out}/dashboard-${label}.png`, fullPage: true });
-            console.log(`PASS: ${label} login + dashboard`);
+            await visit(page, '/hjalp');
+            assert.match(await page.locator('h1').innerText(), /Hjälp med WT Redovisning/);
+            assert.doesNotMatch(await page.locator('body').innerText(), /NONOX|AGPL-3\.0/);
+            await assertNoOverflow(page, width);
+            await page.screenshot({ path: `${out}/help-${label}.png`, fullPage: true });
+
+            await visit(page, '/dokument/alla');
+            assert.match(await page.locator('main').innerText(), /Företagets egna dokument och filerna i övriga delar av WT Redovisning/);
+            await assertNoOverflow(page, width);
+            await page.screenshot({ path: `${out}/documents-${label}.png`, fullPage: true });
+            console.log(`PASS: ${label} login + dashboard + help + documents`);
         } finally {
             await context.close();
         }

@@ -7,7 +7,7 @@
     $palette = $presented?->palette();
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @if(config('app.brand_name') === 'WT Redovisning') data-wt-brand @endif>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -56,7 +56,7 @@
 
             <footer class="mx-auto flex max-w-2xl items-center justify-center gap-2 px-4 pb-8 text-xs text-gray-500">
                 <span>{{ __('Drivs med') }}</span>
-                <img src="{{ asset('brand/nonox.svg') }}" alt="NONOX" class="h-4 w-auto">
+                <img src="{{ asset(config('app.brand_name') === 'WT Redovisning' ? 'brand/wt-redovisning.svg' : 'brand/nonox.svg') }}" alt="{{ config('app.brand_name', 'NONOX') }}" class="h-4 w-auto">
             </footer>
         </div>
 

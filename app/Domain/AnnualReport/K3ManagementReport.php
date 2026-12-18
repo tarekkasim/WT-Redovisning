@@ -109,8 +109,8 @@ final class K3ManagementReport
     public function refusal(): ?string
     {
         $refusal = match (true) {
-            $this->company->legal_form !== LegalForm::Ab => __('NONOX tar fram förvaltningsberättelsen enligt K3 för aktiebolag.'),
-            $this->size === K3SizeClass::Storre => __('NONOX tar ännu inte fram förvaltningsberättelsen för ett större företag (årsredovisningslagen 6 kap. 1 § andra stycket 3–5, tredje och fjärde stycket). Den delen kommer i ett senare steg (beslut S1-H1).'),
+            $this->company->legal_form !== LegalForm::Ab => __(':program tar fram förvaltningsberättelsen enligt K3 för aktiebolag.', ['program' => config('app.brand_name', 'NONOX')]),
+            $this->size === K3SizeClass::Storre => __(':program tar ännu inte fram förvaltningsberättelsen för ett större företag (årsredovisningslagen 6 kap. 1 § andra stycket 3–5, tredje och fjärde stycket). Den delen kommer i ett senare steg (beslut S1-H1).', ['program' => config('app.brand_name', 'NONOX')]),
             $this->size === K3SizeClass::Undetermined => __('Det går inte att avgöra om företaget är ett mindre eller ett större företag. Besvara frågorna om företagets storlek under Bokslut → Regelverk först.'),
             default => null,
         };
@@ -199,7 +199,7 @@ final class K3ManagementReport
 
         // NONOX does not restate comparatives at the transition yet (S1-P12 refuses it), so it never prints a K2 figure as a restated one (K3 35.3A).
         if ($this->policies()->value(K3PolicyKey::ComparativesRestatedAtTransition) === K3YesNo::Yes) {
-            $this->questions[] = ['key' => 'multi_year', 'message' => __('Jämförelsetalen ska räknas om enligt K3 vid övergången, men NONOX räknar inte om dem ännu. Flerårsöversikten kan därför inte visa omräknade belopp för föregående år (K3 punkt 35.3A).')];
+            $this->questions[] = ['key' => 'multi_year', 'message' => __('Jämförelsetalen ska räknas om enligt K3 vid övergången, men :program räknar inte om dem ännu. Flerårsöversikten kan därför inte visa omräknade belopp för föregående år (K3 punkt 35.3A).', ['program' => config('app.brand_name', 'NONOX')])];
         }
 
         $this->sections[] = ['key' => 'multi_year', 'heading' => __('Flerårsöversikt'), 'rule' => 'ÅRL 6 kap. 1 §, K3 3.7', 'paragraphs' => $paragraphs, 'data' => ['rows' => $rows]];

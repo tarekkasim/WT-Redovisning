@@ -64,9 +64,9 @@
         <p>{{ __('Ordförande') }}: {{ $body['chair'] ?? '–' }}</p>
         <p>{{ __('Protokollförare') }}: {{ $body['minute_taker'] ?? '–' }}</p>
         <p>{{ __('Justerare') }}: {{ empty($body['adjusters']) ? '–' : implode(', ', $body['adjusters']) }}</p>
-        <p>{{ __('Markerat som justerat i NONOX av :name :time.', ['name' => $checker?->name ?? '–', 'time' => $minutes->checked_at?->format('Y-m-d H:i')]) }}</p>
-        <p><strong>{{ __('Godkänt i NONOX av :name :time.', ['name' => $approver->name, 'time' => $minutes->approved_at?->format('Y-m-d H:i')]) }}</strong></p>
-        <p class="muted">{{ __('Godkännandet i NONOX visar vem som godkände protokollet och när. Det är inte en underskrift. Skriv under protokollet för hand eller med en elektronisk underskrift när lagen kräver det.') }}</p>
+        <p>{{ __('Markerat som justerat i :program av :name :time.', ['program' => config('app.brand_name', 'NONOX'), 'name' => $checker?->name ?? '–', 'time' => $minutes->checked_at?->format('Y-m-d H:i')]) }}</p>
+        <p><strong>{{ __('Godkänt i :program av :name :time.', ['program' => config('app.brand_name', 'NONOX'), 'name' => $approver->name, 'time' => $minutes->approved_at?->format('Y-m-d H:i')]) }}</strong></p>
+        <p class="muted">{{ __('Godkännandet i :program visar vem som godkände protokollet och när. Det är inte en underskrift. Skriv under protokollet för hand eller med en elektronisk underskrift när lagen kräver det.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
     </div>
 </body>
 </html>

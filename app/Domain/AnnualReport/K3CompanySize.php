@@ -73,7 +73,7 @@ final class K3CompanySize
         }
 
         if ($missing !== null) {
-            return new K3SizeClassification(K3SizeClass::Undetermined, __('Hur stort var företaget under räkenskapsåret som slutade :date? Storleken bedöms på de två räkenskapsår som närmast föregår årsredovisningens år, och för det året saknas uppgifter. Är företaget nystartat behöver NONOX en bekräftelse av när dess första räkenskapsår började.', ['date' => $missing->toDateString()]), 'S1-R9.1');
+            return new K3SizeClassification(K3SizeClass::Undetermined, __('Hur stort var företaget under räkenskapsåret som slutade :date? Storleken bedöms på de två räkenskapsår som närmast föregår årsredovisningens år, och för det året saknas uppgifter. Är företaget nystartat behöver :program en bekräftelse av när dess första räkenskapsår började.', ['program' => config('app.brand_name', 'NONOX'), 'date' => $missing->toDateString()]), 'S1-R9.1');
         }
 
         if (K3Rules::rule('larger_company.same_criteria_both_years', $reportingStart)['value'] !== true) {
@@ -134,7 +134,7 @@ final class K3CompanySize
         $firstYear = $confirmedFirstYearStart !== null && $confirmedFirstYearStart->isSameDay($start);
 
         if (K3Rules::entry('k2_1_1c.employees_gt', $start, $end, $firstYear) === null) {
-            return new K3K2Exception(null, __('NONOX har K2 punkt 1.1C i den lydelse som gäller räkenskapsår som börjar efter den 31 december 2025. För ett tidigare räkenskapsår bedömer en människa undantaget.'));
+            return new K3K2Exception(null, __(':program har K2 punkt 1.1C i den lydelse som gäller räkenskapsår som börjar efter den 31 december 2025. För ett tidigare räkenskapsår bedömer en människa undantaget.', ['program' => config('app.brand_name', 'NONOX')]));
         }
 
         // BFN's comment to K2 1.1C: the two years that come immediately before, as BFNAR 2006:11 point 6.
@@ -151,7 +151,7 @@ final class K3CompanySize
         }
 
         if ($missing !== null) {
-            return new K3K2Exception(null, __('För räkenskapsåret som slutade :date saknas uppgifter, och undantaget i K2 punkt 1.1C bedöms på de två närmast föregående räkenskapsåren. Är företaget nystartat behöver NONOX en bekräftelse av när dess första räkenskapsår började.', ['date' => $missing->toDateString()]));
+            return new K3K2Exception(null, __('För räkenskapsåret som slutade :date saknas uppgifter, och undantaget i K2 punkt 1.1C bedöms på de två närmast föregående räkenskapsåren. Är företaget nystartat behöver :program en bekräftelse av när dess första räkenskapsår började.', ['program' => config('app.brand_name', 'NONOX'), 'date' => $missing->toDateString()]));
         }
 
         $years = array_slice($years, 0, $needed);
@@ -247,7 +247,7 @@ final class K3CompanySize
 
     private static function giftsReason(?LegalForm $legalForm): string
     {
-        return __('Är företaget ett större företag? Företagsformen är :form. För en ideell förening eller en stiftelse ska bidrag, gåvor, medlemsavgifter och andra liknande intäkter läggas till nettoomsättningen, och anställda som fått högst ett halvt prisbasbelopp räknas inte (ÅRL 1 kap. 3 § tredje stycket, BFNAR 2006:11 punkterna 11 och 11A). Det räknar NONOX inte ut, så storleken avgörs av en människa.', ['form' => mb_strtolower((string) $legalForm?->label())]);
+        return __('Är företaget ett större företag? Företagsformen är :form. För en ideell förening eller en stiftelse ska bidrag, gåvor, medlemsavgifter och andra liknande intäkter läggas till nettoomsättningen, och anställda som fått högst ett halvt prisbasbelopp räknas inte (ÅRL 1 kap. 3 § tredje stycket, BFNAR 2006:11 punkterna 11 och 11A). Det räknar :program inte ut, så storleken avgörs av en människa.', ['program' => config('app.brand_name', 'NONOX'), 'form' => mb_strtolower((string) $legalForm?->label())]);
     }
 
     /**

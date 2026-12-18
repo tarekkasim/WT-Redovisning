@@ -59,7 +59,7 @@ final class Manual
     /** The manual is public whenever the public pages are (config app.landing.enabled). */
     public static function enabled(): bool
     {
-        return (bool) config('app.landing.enabled');
+        return (bool) config('app.landing.enabled') && config('app.brand_name') !== 'WT Redovisning';
     }
 
     public static function path(): string
@@ -199,6 +199,10 @@ final class Manual
      */
     public static function helpUrl(?string $routeName, ?string $section = null): ?string
     {
+        if (config('app.brand_name') === 'WT Redovisning') {
+            return route('wt.help');
+        }
+
         if (! self::enabled()) {
             return null;
         }

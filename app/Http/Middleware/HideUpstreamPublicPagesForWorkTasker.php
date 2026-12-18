@@ -34,6 +34,11 @@ final class HideUpstreamPublicPagesForWorkTasker
                 'alternative',
                 'industries',
                 'industry',
+                'developers.home',
+                'developers.reference',
+                'developers.tag',
+                'developers.guide',
+                'developers.changelog',
             ), 404);
         }
 

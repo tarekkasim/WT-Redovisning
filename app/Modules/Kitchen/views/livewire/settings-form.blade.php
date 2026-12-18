@@ -8,7 +8,7 @@
             @endforeach
         </select>
     </x-ui.field>
-    <x-ui.field for="kitchen-target" :label="__('Mål för råvarukostnad i procent')" error="settings.target_food_cost" :hint="__('Valfritt. Rätter över målet markeras på menyn. NONOX ändrar aldrig ett pris.')">
+    <x-ui.field for="kitchen-target" :label="__('Mål för råvarukostnad i procent')" error="settings.target_food_cost" :hint="__('Valfritt. Rätter över målet markeras på menyn. :program ändrar aldrig ett pris.', ['program' => config('app.brand_name', 'NONOX')])">
         <input id="kitchen-target" wire:model="settings.target_food_cost" inputmode="decimal" class="{{ $input }} w-28 text-right tabular-nums" placeholder="30">
     </x-ui.field>
     <x-ui.field for="kitchen-average" :label="__('Snittkostnad för valfri rätt')" error="settings.average_meal_cost" :hint="__('Råvarukostnaden för en personalmåltid utan vald rätt, i kronor.')">

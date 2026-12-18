@@ -113,7 +113,7 @@ class InboxSettingsForm extends Component
             'imap_folder' => trim($this->imapFolder),
         ]);
         $this->imapPassword = '';
-        $this->toast($this->imapEnabled ? __('Brevlådan är sparad. NONOX hämtar ny e-post med några minuters mellanrum.') : __('Hämtning från brevlådan är avstängd.'));
+        $this->toast($this->imapEnabled ? __('Brevlådan är sparad. :program hämtar ny e-post med några minuters mellanrum.', ['program' => config('app.brand_name', 'NONOX')]) : __('Hämtning från brevlådan är avstängd.'));
     }
 
     public function toggleAutoBook(ManageInbox $manage, int $templateId): void

@@ -17,7 +17,7 @@
 <body>
     <h1>{{ __('Personalliggare') }} – {{ $report->company->legal_name ?: $report->company->name }} ({{ $report->company->org_number }})</h1>
     <p>{{ __('Period: :from – :to', ['from' => $report->from->format('Y-m-d H:i'), 'to' => $report->to->format('Y-m-d H:i')]) }}</p>
-    <p class="muted">{{ __('Utskriven :time från NONOX Ekonomisystem.', ['time' => $report->createdAt->format('Y-m-d H:i:s')]) }}</p>
+    <p class="muted">{{ __('Utskriven :time från :program.', ['program' => (config('app.brand_name') === 'WT Redovisning' ? 'WT Redovisning' : 'NONOX Ekonomisystem'), 'time' => $report->createdAt->format('Y-m-d H:i:s')]) }}</p>
     @foreach($report->locations as $location)
         <p>{{ __('Lokal') }}: {{ $location->name }}, {{ $location->address() }} ({{ $location->business_type->label() }})</p>
     @endforeach

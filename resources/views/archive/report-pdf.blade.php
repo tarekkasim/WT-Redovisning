@@ -13,6 +13,9 @@
         td { border-bottom: 1px solid #e5e5e5; padding: 2pt 4pt; vertical-align: top; }
         td.amount, th.amount { text-align: right; white-space: nowrap; }
         .empty { color: #555; padding-top: 8pt; }
+        @if(config('app.brand_name') === 'WT Redovisning')
+            h1, h2 { color: #163B68; }
+        @endif
     </style>
 </head>
 <body>

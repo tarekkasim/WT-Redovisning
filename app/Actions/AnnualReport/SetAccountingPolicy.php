@@ -184,7 +184,7 @@ final class SetAccountingPolicy
         }
 
         throw ValidationException::withMessages([
-            'value' => __('Ett företag som tillämpar K3 kapitel 12 får byta till kapitel 11 bara i de fall som anges i K3 10.2 c eller d. Det bytet stöds inte i NONOX.'),
+            'value' => __('Ett företag som tillämpar K3 kapitel 12 får byta till kapitel 11 bara i de fall som anges i K3 10.2 c eller d. Det bytet stöds inte i :program.', ['program' => config('app.brand_name', 'NONOX')]),
         ]);
     }
 }

@@ -119,7 +119,7 @@ class GroupReportController
         ];
 
         if (! $report['intact'] || ! $report['entries_intact'] || ! $report['consistent']) {
-            $rows[] = [__('Körningen eller koncernjournalen stämmer inte med sina kontrollsummor. Använd inte siffrorna och kontakta den som driver NONOX.')];
+            $rows[] = [__('Körningen eller koncernjournalen stämmer inte med sina kontrollsummor. Använd inte siffrorna och kontakta den som driver :program.', ['program' => config('app.brand_name', 'NONOX')])];
         }
 
         $rows[] = [];

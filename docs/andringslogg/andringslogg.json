@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-18-wt-rapporter-hjalp",
+      "datum": "2026-12-18T05:50:00+01:00",
+      "rubrik": "WT-profil på rapporter, hjälp och inställningar",
+      "beskrivning": "WT-installationen får egna modulnamn och rapporttexter, marinblå rubriker på interna rapporter samt en egen hjälpsida. Bokföringsvärden och tekniska integrationsnycklar ändras inte.",
+      "typ": "Förbättrat",
+      "omrade": "Webbplats"
+    },
+    {
       "id": "2026-12-17-wt-publik-identitet",
       "datum": "2026-12-17T00:06:00+01:00",
       "rubrik": "Egen kundvänd identitet i WT-förhandsvisningen",

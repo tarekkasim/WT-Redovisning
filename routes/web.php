@@ -75,6 +75,11 @@ use Laravel\Jetstream\Http\Controllers\Livewire\UserProfileController;
  */
 
 Route::get('/', StartController::class)->name('start');
+Route::get('/hjalp', function () {
+    abort_unless(config('app.brand_name') === 'WT Redovisning', 404);
+
+    return view('start.wt-help');
+})->middleware('auth')->name('wt.help');
 // Runs pending migrations from the start page, only locally and from the same computer (RunMigrationsController).
 Route::post('/start/uppdatera-databasen', RunMigrationsController::class)->name('setup.migrate');
 Route::get('/flytta-hit', MigrationGuideController::class)->name('migrationGuide');

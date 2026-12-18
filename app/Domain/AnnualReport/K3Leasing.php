@@ -18,7 +18,7 @@ enum K3Leasing: string implements K3PolicyValue
     {
         return match ($this) {
             self::OperationalInLegalEntity => null,
-            self::Classify => (string) __('NONOX stöder bara att alla finansiella leasingavtal redovisas som operationella leasingavtal i juridisk person (K3 20.29). Finansiella leasingavtal i balansräkningen stöds inte.'),
+            self::Classify => (string) __(':program stöder bara att alla finansiella leasingavtal redovisas som operationella leasingavtal i juridisk person (K3 20.29). Finansiella leasingavtal i balansräkningen stöds inte.', ['program' => config('app.brand_name', 'NONOX')]),
         };
     }
 }

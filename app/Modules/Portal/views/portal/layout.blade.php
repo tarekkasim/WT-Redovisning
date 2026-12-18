@@ -12,7 +12,7 @@
     $settings ??= $context->has() ? $context->settings() : null;
     $company ??= $context->has() ? $context->company() : ($settings ? App\Models\Company::query()->find($settings->company_id) : null);
     $brand = $company ? App\Support\Branding\Brand::for($company) : null;
-    $color = $brand ? App\Support\Branding\Brand::readable($brand->color) : '#15171C';
+    $color = $brand ? App\Support\Branding\Brand::readable($brand->color) : (config('app.brand_name') === 'WT Redovisning' ? '#163B68' : '#15171C');
     $companyName = $company ? ($company->legal_name ?: $company->name) : null;
     $signedIn = Auth::guard('portal')->check();
     $toasts = App\Support\Toast::pending();
@@ -32,7 +32,7 @@
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="referrer" content="no-referrer">
     <title>{{ $title ?? __('Kundportal') }}{{ $companyName ? ' – '.$companyName : '' }}</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('brand/nonox-icon.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset(config('app.brand_name') === 'WT Redovisning' ? 'brand/wt-redovisning-icon.svg' : 'brand/nonox-icon.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/portal.js'])
 </head>
 <body class="bg-stone-100 font-sans text-gray-900 antialiased">
@@ -94,7 +94,7 @@
             <a href="{{ route('portal.privacy', ['portalKey' => $settings->portal_key]) }}" class="underline underline-offset-2">{{ __('Så hanteras dina personuppgifter') }}</a>
         @endif
         @if(! $settings || $settings->show_powered_by)
-            <p class="mt-2">{{ __('Kundportalen drivs med NONOX') }}</p>
+            <p class="mt-2">{{ __('Kundportalen drivs med :program', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
         @endif
     </footer>
 </body>

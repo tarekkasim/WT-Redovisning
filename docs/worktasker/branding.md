@@ -136,3 +136,29 @@ not a substitute for approved WT privacy notices, customer agreements, security
 contact, accessibility information and pricing before launch. Developer and
 manual/guide content, specialised app manifests and all remaining templates
 still require a separate audit. No production rollout is authorised here.
+
+## Customer-facing report, help and settings audit (2026-12-18)
+Reviewed 188 candidate Blade views and 340 report, export, settings, help and
+document-related PHP files, plus 19 module declarations. Replaced the named
+product in selected translated UI and report notices with a configurable
+`:program` placeholder; original Swedish and English default output is
+preserved. Module keys and permissions are unchanged. Internal analysis,
+archive and group PDFs use navy headings only on WT. Statutory annual-report
+layouts, financial values, stored issued documents, signature evidence and
+protocol/schema identifiers remain unchanged. SIE export already reads
+`app.name` for its program metadata.
+WT users get an authenticated starter help page linked from the existing
+help control. The original public manual and HTML developer portal are not
+published on WT; the developer OpenAPI file route and API itself remain.
+Public business guide access is off; its signed-in articles remain readable
+to avoid breaking the personal start plan. A full reviewed WT manual and
+guide, including page-specific help and verified legal text, is still needed.
+The remaining references in technical cookie/cache IDs, environment variable
+names, namespace identifiers, upstream notices and the signed-document
+evidence templates are intentional. The original privacy disclosures in
+signing and the customer portal require review for the actual WT operator and
+contractual arrangements before any external customer use; do not relabel
+them as approved WT legal notices. Specialist PWA manifests, detailed
+administration texts and operational integrations still require further audit.
+No production deployment. CI and signed-in UI/PDF acceptance required before
+merge.

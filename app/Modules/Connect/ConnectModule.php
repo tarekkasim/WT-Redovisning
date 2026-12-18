@@ -44,7 +44,7 @@ final class ConnectModule implements Module
 
     public function name(): string
     {
-        return __('NONOX API');
+        return __(':program API', ['program' => config('app.brand_name', 'NONOX')]);
     }
 
     public function description(): string
@@ -107,7 +107,7 @@ final class ConnectModule implements Module
         $check = ModuleCheck::allow();
 
         if (! self::hasSigningKeys()) {
-            $check = $check->withBlocker(__('Servern saknar nycklar för OAuth. Den som driftar NONOX kör php artisan passport:keys först.'));
+            $check = $check->withBlocker(__('Servern saknar nycklar för OAuth. Den som driftar :program kör php artisan passport:keys först.', ['program' => config('app.brand_name', 'NONOX')]));
         }
 
         return $check;

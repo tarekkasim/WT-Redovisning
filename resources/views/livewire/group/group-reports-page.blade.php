@@ -68,7 +68,7 @@
                 <p class="hidden print:block text-sm font-semibold">{{ $report['label'] }}</p>
 
                 @if(! $report['intact'] || ! $report['entries_intact'] || ! $report['consistent'])
-                    <p class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ __('Körningen eller koncernjournalen stämmer inte med sina kontrollsummor. Använd inte siffrorna och kontakta den som driver NONOX.') }}</p>
+                    <p class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{{ __('Körningen eller koncernjournalen stämmer inte med sina kontrollsummor. Använd inte siffrorna och kontakta den som driver :program.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
                 @endif
                 @if($report['preliminary'])
                     <p class="text-sm text-gray-700" role="status">{{ __('Körningen är preliminär: minst ett av företagen har inte låst perioden eller stängt räkenskapsåret, så siffrorna kan ändras.') }}</p>

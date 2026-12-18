@@ -4,7 +4,7 @@
     $input = 'block w-full border-gray-300 focus:border-accent-500 focus:ring-accent-500 rounded-lg shadow-xs';
 @endphp
 <div class="space-y-6">
-    <p class="text-sm text-gray-600">{{ __('Filer i övriga delar av NONOX, som underlag, leverantörsfakturor och protokoll, finns i') }} <a href="{{ route('documents.all') }}" class="font-medium text-accent-700 underline" wire:navigate>{{ __('Alla dokument') }}</a>.</p>
+    <p class="text-sm text-gray-600">{{ __('Filer i övriga delar av :program, som underlag, leverantörsfakturor och protokoll, finns i', ['program' => config('app.brand_name', 'NONOX')]) }} <a href="{{ route('documents.all') }}" class="font-medium text-accent-700 underline" wire:navigate>{{ __('Alla dokument') }}</a>.</p>
     @if($canManage)
         <div>
             @if(! $showForm)
@@ -39,7 +39,7 @@
                             @endif
                         </x-ui.field>
                         @if(($form['retention_class'] ?? '') === RetentionClass::Accounting->value)
-                            <x-ui.field for="document_fiscal_year" :label="__('Räkenskapsår')" error="fiscal_year_id" :hint="__('Hör dokumentet till ett år före NONOX: lägg upp räkenskapsåret under Räkenskapsår, eller spara det som Övrigt med Spara minst till och med.')">
+                            <x-ui.field for="document_fiscal_year" :label="__('Räkenskapsår')" error="fiscal_year_id" :hint="__('Hör dokumentet till ett år före :program: lägg upp räkenskapsåret under Räkenskapsår, eller spara det som Övrigt med Spara minst till och med.', ['program' => config('app.brand_name', 'NONOX')])">
                                 <select id="document_fiscal_year" class="{{ $input }} mt-1" wire:model="form.fiscal_year_id">
                                     <option value="">{{ __('Välj räkenskapsår') }}</option>
                                     @foreach($fiscalYears as $year)

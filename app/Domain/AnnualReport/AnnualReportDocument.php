@@ -77,7 +77,7 @@ final class AnnualReportDocument
         $refusal = match (true) {
             ! self::supportsLegalForm($company) => __('Årsredovisningen görs här för aktiebolag och ekonomiska föreningar.'),
             $framework === ReportingFramework::K3 => null,
-            $framework === ReportingFramework::K1 => __('NONOX tar fram årsredovisningar enligt K2. Räkenskapsåret har regelverket K1, som inte används för en årsredovisning.'),
+            $framework === ReportingFramework::K1 => __(':program tar fram årsredovisningar enligt K2. Räkenskapsåret har regelverket K1, som inte används för en årsredovisning.', ['program' => config('app.brand_name', 'NONOX')]),
             default => null,
         };
 

@@ -56,7 +56,7 @@ class ConnectSettingsForm extends Component
             'ip_allowlist' => $this->ipAllowlist,
         ]);
 
-        $this->toast(__('Inställningarna för NONOX API är sparade.'));
+        $this->toast(__('Inställningarna för :program API är sparade.', ['program' => config('app.brand_name', 'NONOX')]));
     }
 
     public function render(): View

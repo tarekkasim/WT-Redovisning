@@ -34,7 +34,7 @@
                 <p class="mt-3 text-gray-700">{{ __('Länken är fel eller finns inte längre.') }}</p>
             @endif
         </div>
-        <p class="mt-8 text-center text-xs text-gray-600">NONOX</p>
+        <p class="mt-8 text-center text-xs text-gray-600">{{ config('app.brand_name', 'NONOX') }}</p>
     </main>
 </body>
 </html>

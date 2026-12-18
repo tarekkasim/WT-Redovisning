@@ -3,7 +3,7 @@
     <fieldset class="space-y-2">
         <legend class="text-sm font-semibold text-gray-900">{{ __('Vilka appar får be om åtkomst') }}</legend>
         <label class="flex items-start gap-2 text-sm"><input type="radio" value="all" wire:model.live="appPolicy" class="mt-0.5 border-gray-300 text-accent-600 focus:ring-accent-500">
-            <span>{{ __('Alla appar som är registrerade i den här NONOX-installationen. En ägare eller administratör godkänner ändå varje app med passkey.') }}</span></label>
+            <span>{{ __('Alla appar som är registrerade i den här :program-installationen. En ägare eller administratör godkänner ändå varje app med passkey.', ['program' => config('app.brand_name', 'NONOX')]) }}</span></label>
         <label class="flex items-start gap-2 text-sm"><input type="radio" value="listed" wire:model.live="appPolicy" class="mt-0.5 border-gray-300 text-accent-600 focus:ring-accent-500">
             <span>{{ __('Bara apparna jag markerar nedan. En app som tas bort från listan förlorar åtkomsten direkt.') }}</span></label>
         @error('app_policy') <p class="text-sm text-red-700" role="alert">{{ $message }}</p> @enderror
@@ -15,7 +15,7 @@
             @forelse($clients as $client)
                 <label class="flex items-center gap-2 text-sm" wire:key="client-{{ $client->id }}"><input type="checkbox" value="{{ $client->id }}" wire:model="allowedClients" class="rounded-sm border-gray-300 text-accent-600 focus:ring-accent-500">{{ $client->name }}</label>
             @empty
-                <p class="text-sm text-gray-500">{{ __('Inga appar är registrerade ännu. Den som driftar NONOX registrerar appar med php artisan connect:app.') }}</p>
+                <p class="text-sm text-gray-500">{{ __('Inga appar är registrerade ännu. Den som driftar :program registrerar appar med php artisan connect:app.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
             @endforelse
         </fieldset>
     @endif

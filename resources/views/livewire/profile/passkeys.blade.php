@@ -27,7 +27,7 @@
             @if($required)
                 <p class="text-sm text-gray-600">{{ __('Du måste logga in med passkey, eftersom du kan se känsliga personuppgifter som sjukfrånvaro eller fullständiga personnummer, eller för att ett av dina företag kräver det. Lägg gärna till en passkey på mer än en enhet, så att du kommer in även om du tappar bort en.') }}</p>
             @else
-                <p class="text-sm text-gray-600">{{ __('När du har lagt till en passkey frågar NONOX efter den varje gång du loggar in, efter koden i mejlet.') }}</p>
+                <p class="text-sm text-gray-600">{{ __('När du har lagt till en passkey frågar :program efter den varje gång du loggar in, efter koden i mejlet.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
             @endif
 
             @if($passkeys->isEmpty())

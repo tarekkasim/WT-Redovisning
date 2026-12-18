@@ -303,7 +303,7 @@ class K3TransitionItems
         }
 
         if ($account >= 2080 && $account <= 2099) {
-            throw ValidationException::withMessages(['account' => __('Motkontot i eget kapital sätter NONOX själv. Ange kontot för tillgången eller skulden som justeras.')]);
+            throw ValidationException::withMessages(['account' => __('Motkontot i eget kapital sätter :program själv. Ange kontot för tillgången eller skulden som justeras.', ['program' => config('app.brand_name', 'NONOX')])]);
         }
 
         if ($account >= 2100 && $account <= 2199) {

@@ -56,7 +56,7 @@
     <form wire:submit="saveOptions" class="space-y-3">
         <h3 class="text-sm font-semibold text-gray-900">{{ __('Tolkning och aviseringar') }}</h3>
         <label class="flex items-start gap-2 text-sm"><input type="checkbox" wire:model="aiInterpretation" class="mt-0.5 rounded-sm border-gray-300 text-accent-600 focus:ring-accent-500">
-            <span>{{ __('Låt NONOX AI läsa underlag som ingen mall känner igen (kräver att modulen NONOX AI är påslagen; underlaget skickas då till er AI-leverantör)') }}</span></label>
+            <span>{{ __('Låt :program AI läsa underlag som ingen mall känner igen (kräver att modulen :program AI är påslagen; underlaget skickas då till er AI-leverantör)', ['program' => config('app.brand_name', 'NONOX')]) }}</span></label>
         <label class="flex items-start gap-2 text-sm"><input type="checkbox" wire:model="notifyOnAction" class="mt-0.5 rounded-sm border-gray-300 text-accent-600 focus:ring-accent-500">
             <span>{{ __('Skicka e-post när något behöver granskas (högst en gång i timmen)') }}</span></label>
         <label class="flex items-start gap-2 text-sm"><input type="checkbox" wire:model="dailySummary" class="mt-0.5 rounded-sm border-gray-300 text-accent-600 focus:ring-accent-500">
@@ -93,7 +93,7 @@
 
     <form wire:submit="saveImap" class="space-y-3">
         <h3 class="text-sm font-semibold text-gray-900">{{ __('Egen brevlåda (IMAP)') }}</h3>
-        <p class="text-sm text-gray-600">{{ __('Kör ni NONOX själva kan NONOX hämta e-post från en egen brevlåda i stället. Använd en brevlåda som bara används för underlag.') }}</p>
+        <p class="text-sm text-gray-600">{{ __('Kör ni :program själva kan :program hämta e-post från en egen brevlåda i stället. Använd en brevlåda som bara används för underlag.', ['program' => config('app.brand_name', 'NONOX')]) }}</p>
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" wire:model.live="imapEnabled" class="rounded-sm border-gray-300 text-accent-600 focus:ring-accent-500"> {{ __('Hämta e-post från en egen brevlåda') }}</label>
         @if($imapEnabled)
             <div class="grid gap-3 sm:grid-cols-2">

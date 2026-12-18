@@ -71,6 +71,7 @@ final class DimensionScopeRegistry
 
     /** Pages that hold nothing of the company's books. */
     public const array NEUTRAL_ROUTES = [
+        'wt.help', // Static installation help, no company data.
         'profile.show',
         'logout',
         'current-team.update',
