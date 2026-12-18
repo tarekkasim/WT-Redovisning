@@ -267,13 +267,11 @@ input:where([type='checkbox']):indeterminate {
 
 /* Only WT's ledger and VAT printouts: paper is a document, not the app
  * viewport. Keep company warnings, report contents and accounting labels. */
-@page wt-report {
-    margin: 12mm;
-}
-
 @media print {
+    html:has(body[data-wt-report-print]),
     body[data-wt-report-print] {
-        page: wt-report;
+        height: auto;
+        min-height: 0;
         margin: 0;
         background: #fff;
         color: #172033;
@@ -287,6 +285,7 @@ input:where([type='checkbox']):indeterminate {
     }
 
     body[data-wt-report-print] [data-wt-print-shell] {
+        height: auto;
         min-height: 0;
         padding: 0;
         background: #fff;
@@ -317,6 +316,12 @@ input:where([type='checkbox']):indeterminate {
     body[data-wt-report-print] [data-wt-report-card] :is(th, td) {
         position: static;
         padding-block: 3px;
+    }
+
+    /* A report's grand total belongs at the end of its data, not in a
+     * repeating print footer (Chromium may otherwise strand it on another page). */
+    body[data-wt-report-print] [data-wt-report-card] tfoot {
+        display: table-row-group;
     }
 
     body[data-wt-report-print] [data-wt-report-card] tr {

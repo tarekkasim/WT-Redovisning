@@ -266,18 +266,22 @@ it('renders a print-only WT mark without changing the report company', function 
     $this->actingAs($user)->get(route('accounting.reports'))->assertOk()
         ->assertSee('data-wt-report-print-mark', false)
         ->assertSee('data-wt-report-print="true"', false)
+        ->assertSee('data-wt-print-page', false)
         ->assertDontSee('data-guide-tips', false)
         ->assertSee($company->org_number);
     $this->get(route('vat.index'))->assertOk()
-        ->assertSee('data-wt-report-print="true"', false);
+        ->assertSee('data-wt-report-print="true"', false)
+        ->assertSee('data-wt-print-page', false);
     $this->get(route('dashboard'))->assertOk()
         ->assertDontSee('data-wt-report-print="true"', false)
+        ->assertDontSee('data-wt-print-page', false)
         ->assertDontSee('data-guide-tips', false);
 
     config(['app.brand_name' => 'NONOX']);
     $this->get(route('accounting.reports'))->assertOk()
         ->assertDontSee('data-wt-report-print-mark', false)
-        ->assertDontSee('data-wt-report-print="true"', false);
+        ->assertDontSee('data-wt-report-print="true"', false)
+        ->assertDontSee('data-wt-print-page', false);
 });
 
 it('uses navy for new WT mileage attachments without changing company and distance', function () {
