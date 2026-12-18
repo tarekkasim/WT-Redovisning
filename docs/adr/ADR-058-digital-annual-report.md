@@ -596,3 +596,28 @@ against `POST /kontrollera/{token}` in their test environment remains open (belo
   and test credentials, `TODO(provider-verify)`): its codes and texts are shown as written.
 - Whether Bolagsverket accepts the document as one iXBRL file with the
   fastställelseintyg, or wants them separate (E.4).
+
+
+## Addendum: distinguish tangible asset classes (WT Redovisning, 2026-12-18)
+
+QA #13 supersedes the earlier refusal for **unambiguous** BAS account groups.
+Use 121x for machinery, 122x for equipment and 129x for other tangible assets.
+The 2024-09-12 K2 AB full balance sheet and note presentation linkbases
+and se-gen-base schema in the taxonomy package confirm the separate concepts
+and their acquisition/depreciation facts; the existing pinned 2026-08-31 package
+is checked again in CI. Source for account labels: [BAS 2026 v2](https://www.bas.se/wp-content/uploads/2026/04/BAS_kontoplan_2026_v2.pdf), group 12.
+
+The 123x–126x groups were reassigned between legacy and current charts;
+120x and 127x are also not unambiguously supported. They remain visible as an
+unclassified combined line in the PDF, rather than silently reallocating balances.
+The iXBRL export refuses activity in these groups or 1218/1228/1298 (impairment
+is not modelled separately by the existing note generator), even at a net-zero
+balance, in the current or comparative year. A comparative line for a newly mapped class that disagrees with the
+separately rounded opening note amounts is also refused, instead of altering
+the comparative value or emitting inconsistent calculation facts.
+No account postings are changed.
+
+TODO(legal-verify): confirm treatment of legacy/free accounts, impairment,
+leases and other non-standard movements with a qualified reviewer before broadening
+support; confirm Bolagsverket's current filing requirements separately. This does
+not implement submission, and K3 and SRU mappings are unchanged.
