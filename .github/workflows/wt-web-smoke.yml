@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/wt-web-smoke.yml'
       - 'scripts/wt-web-smoke.mjs'
+      - 'scripts/wt-report-fixture.php'
       - 'resources/**'
       - 'public/brand/**'
       - 'app/**'
@@ -84,11 +85,15 @@ jobs:
       - name: Initialise an empty runner-local database
         run: |
           test "$DB_HOST" = 127.0.0.1
+          test "$DB_PORT" = 5432
+          test -z "${DB_URL:-}"
+          test -z "${DB_MIGRATION_URL:-}"
           test "$DB_DATABASE" = nonox_demo_wt_web
           cp .env.example .env
           DB_DATABASE=nonox_demo_wt_web php artisan key:generate
           DB_DATABASE=nonox_demo_wt_web php artisan migrate --force
           DB_DATABASE=nonox_demo_wt_web php artisan db:seed --class=DemoCompanySeeder --force
+          DB_DATABASE=nonox_demo_wt_web php scripts/wt-report-fixture.php
       - name: Start loopback-only Laravel and run Chromium
         run: |
           cd public
@@ -102,11 +107,14 @@ jobs:
           done
           curl -fsS http://127.0.0.1:8123/logga-in >/dev/null
           node scripts/wt-web-smoke.mjs
-      - name: Upload screenshots (synthetic data only)
+      - name: Upload screenshots and report exports (synthetic data only)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wt-web-preview
-          path: wt-web-preview/*.png
+          path: |
+            wt-web-preview/*.png
+            wt-web-preview/*.pdf
+            wt-web-preview/*.csv
           if-no-files-found: warn
           retention-days: 7
