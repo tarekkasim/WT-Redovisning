@@ -80,8 +80,8 @@ final class K2AnnualReportIxbrl
             $line = $lines->get($key);
             $note = $notes->get($key);
 
-            if ($line !== null && $line['previous'] !== (($note['acquisition']['opening'] ?? 0) - ($note['depreciation']['opening'] ?? 0))) {
-                $missing[] = __('Ingående balanser').': '.$line['label'];
+            if (($line['previous'] ?? 0) !== (($note['acquisition']['opening'] ?? 0) - ($note['depreciation']['opening'] ?? 0))) {
+                $missing[] = __('Ingående balanser').': '.($line['label'] ?? $note['label'] ?? $key);
             }
         }
 

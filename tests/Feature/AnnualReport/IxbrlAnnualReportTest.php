@@ -462,6 +462,23 @@ it('refuses a comparative fixed asset value that disagrees with separately round
         ->and(fn () => K2AnnualReportIxbrl::render($company, $year, $report))->toThrow(IxbrlRefused::class, 'Ingående balanser: Maskiner och andra tekniska anläggningar');
 });
 
+it('refuses mismatched opening notes even when the asset balance line is absent', function () {
+    // Deliberately inconsistent imported opening balances with no corresponding prior-year
+    // asset. The current-year sale makes both displayed balance amounts zero.
+    foreach ([1210 => 10_000, 2990 => -10_000] as $number => $ore) {
+        $account = Account::query()->firstOrCreate(['number' => $number], ['name' => "Konto {$number}", 'type' => AccountType::forNumber($number)]);
+        OpeningBalance::create(['fiscal_year_id' => $this->year->id, 'account_id' => $account->id, 'amount_ore' => $ore]);
+    }
+    Bookkeeping::post($this->owner, $this->company, 10_000, 1930, 1210, '2027-01-15');
+
+    $data = AnnualReportDocument::data($this->company, $this->year, $this->report);
+    $lines = collect($data['balance']['sections'])->flatMap(fn ($section) => $section['lines'])->keyBy('key');
+    $notes = collect($data['fixedAssets'])->keyBy('key');
+    expect($lines->has('machinery'))->toBeFalse()
+        ->and($notes['machinery']['acquisition']['opening'])->toBe(10_000)
+        ->and(fn () => K2AnnualReportIxbrl::render($this->company, $this->year, $this->report))->toThrow(IxbrlRefused::class, 'Ingående balanser: Maskiner och andra tekniska anläggningar');
+});
+
 it('refuses a missing business description, a note without a concept and another legal form', function () {
     $refusal = function (): array {
         try {
