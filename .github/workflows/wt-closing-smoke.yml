@@ -93,7 +93,9 @@ jobs:
             tests/Feature/AnnualReport/K3GuardTest.php \
             tests/Feature/IncomeTax/IncomeTaxReturnTest.php \
             tests/Feature/IncomeTax/Ink4Test.php \
-            tests/Feature/IncomeTax/NeTest.php
+            tests/Feature/IncomeTax/NeTest.php \
+            tests/Feature/LegalAudit/Bokslut/BokslutFindingsTest.php \
+            tests/Feature/LegalAudit/Bokslut/K2FullYearTest.php
       - name: Cache pinned XBRL taxonomy
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
