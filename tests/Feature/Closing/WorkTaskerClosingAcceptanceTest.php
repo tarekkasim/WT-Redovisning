@@ -24,6 +24,7 @@ use App\Support\Ixbrl\IxbrlRefused;
 use App\Support\Ixbrl\K2AnnualReportIxbrl;
 use App\Support\Tenancy\CurrentCompany;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -187,7 +188,12 @@ it('reconciles two years of accruals, depreciation, closing, reports and tax exp
     expect(str_starts_with((string) $pdf->getContent(), '%PDF'))->toBeTrue()
         ->and($closing->close($owner, $next)->status)->toBe(FiscalYearStatus::Closed);
 
-    $this->actingAs(Bookkeeping::member($company, 'bookkeeper'));
+    // Bookkeepers can read reports but cannot close a year. Approvers cannot read annual reports.
+    $bookkeeper = Bookkeeping::member($company, 'bookkeeper');
+    $this->actingAs($bookkeeper);
+    $this->get(route('accounting.annualReport.show', $next))->assertOk();
+    expect(fn () => $closing->close($bookkeeper, $next))->toThrow(AuthorizationException::class);
+    $this->actingAs(Bookkeeping::member($company, 'approver'));
     $this->get(route('accounting.annualReport.pdf', $next))->assertForbidden();
     [$otherOwner, $other] = Bookkeeping::company();
     CurrentCompany::set($other);
