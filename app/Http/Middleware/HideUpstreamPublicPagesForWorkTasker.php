@@ -17,9 +17,15 @@ final class HideUpstreamPublicPagesForWorkTasker
     public function handle(Request $request, Closure $next): Response
     {
         if (config('app.brand_name') === 'WT Redovisning') {
+            // Native demo routes may only be exposed on the isolated, synthetic container.
+            if ($request->routeIs('demo.*')) {
+                abort_unless($this->isDisposablePreview(), 404);
+
+                return $next($request);
+            }
+
             abort_if($request->routeIs(
                 'migrationGuide',
-                'demo.*',
                 'waitlist',
                 'register',
                 'legal.*',
@@ -43,5 +49,15 @@ final class HideUpstreamPublicPagesForWorkTasker
         }
 
         return $next($request);
+    }
+
+    private function isDisposablePreview(): bool
+    {
+        return config('app.wt_disposable_preview') === true
+            && config('app.env') === 'staging'
+            && config('database.connections.pgsql.host') === '/run/wt-preview-pg'
+            && config('database.connections.pgsql.database') === 'nonox_demo_render'
+            && config('database.connections.demo.host') === '/run/wt-preview-pg'
+            && config('database.connections.demo.database') === 'nonox_demo_render_demo';
     }
 }
