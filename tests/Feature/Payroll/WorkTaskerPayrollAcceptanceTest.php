@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Actions\Accounting\LockPeriod;
 use App\Actions\Payables\SavePaymentBankSettings;
+use App\Actions\TaxAccount\ReconcileTaxAccount;
+use App\Domain\TaxAccount\TaxAccountMatcher;
 use App\Models\Voucher;
 use App\Modules\Payroll\Actions\AddPayrollAccounts;
 use App\Modules\Payroll\Actions\AgiSubmissions;
@@ -143,6 +145,22 @@ it('reconciles the synthetic sick-pay run from calculation to PDF, salary file, 
     expect(wtPayrollRows($tax->taxVoucher))->toBe([1630 => -1_547_654, 2710 => 597_900, 2730 => 949_754])
         ->and($tax->taxVoucher->reference())->toBe('L2')
         ->and(fn () => $this->runs->postTax($this->owner, $tax->fresh(), CarbonImmutable::parse('2026-05-12')))->toThrow(ValidationException::class, 'bara en gång');
+
+    // QA #14: the fictional statement reports whole kronor, whereas L2
+    // currently moves 1630 by 15 476,54 kr. The existing posting must not
+    // cause either statement row to be offered as a fresh full posting.
+    // TODO(legal-verify): determine the explicit monthly rounding correction
+    // and payment-month handling; never alter an already posted voucher.
+    $day = CarbonImmutable::parse('2026-05-12');
+    $statement = [
+        ['id' => 10001, 'date' => '2026-05-12', 'interestDate' => '2026-05-12', 'text' => 'Avdragen skatt april 2026', 'skatteverket' => -5979, 'kronofogden' => null],
+        ['id' => 10002, 'date' => '2026-05-12', 'interestDate' => '2026-05-12', 'text' => 'Arbetsgivaravgift april 2026', 'skatteverket' => -9497, 'kronofogden' => null],
+    ];
+    $reconciliation = ReconcileTaxAccount::reconcile($this->company, $statement, $day, $day);
+
+    expect($reconciliation['transactions'])->toHaveCount(2)
+        ->and(array_column($reconciliation['transactions'], 'status'))->not->toContain(TaxAccountMatcher::MISSING)
+        ->and(array_column($reconciliation['transactions'], 'proposal'))->toBe([null, null]);
 
     [$stranger] = Bookkeeping::company();
     $this->actingAs($stranger)->get(route('payroll.payslips.pdf', $payslip))->assertNotFound();
