@@ -22,8 +22,8 @@ try {
         AND NOT has_database_privilege(current_user, current_database(), 'TEMP')
         AND to_regclass('public.migrations') IS NOT NULL
         AND NOT has_table_privilege(current_user, 'public.audit_logs', 'UPDATE,DELETE,TRUNCATE')
-        AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.vouchers'::regclass AND NOT tgisinternal AND tgenabled <> 'D')
-        AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.voucher_rows'::regclass AND NOT tgisinternal AND tgenabled <> 'D')
+        AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.vouchers'::regclass AND NOT tgisinternal AND tgenabled IN ('O', 'A'))
+        AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.voucher_rows'::regclass AND NOT tgisinternal AND tgenabled IN ('O', 'A'))
         AND NOT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tableowner = current_user)
         FROM pg_roles WHERE rolname = current_user")->fetchColumn();
     if ($row !== true && $row !== 't' && $row !== 1) {
