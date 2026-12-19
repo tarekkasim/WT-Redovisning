@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 use App\Actions\Accounting\LockPeriod;
 use App\Actions\Payables\SavePaymentBankSettings;
+use App\Actions\TaxAccount\BookTaxAccountTransaction;
 use App\Actions\TaxAccount\ReconcileTaxAccount;
 use App\Domain\TaxAccount\TaxAccountMatcher;
+use App\Models\SkatteverketToken;
+use App\Models\TaxAccountPosting;
 use App\Models\Voucher;
 use App\Modules\Payroll\Actions\AddPayrollAccounts;
 use App\Modules\Payroll\Actions\AgiSubmissions;
@@ -169,6 +172,42 @@ it('reconciles the synthetic sick-pay run from calculation to PDF, salary file, 
     $laterStatement = array_map(fn (array $row): array => [...$row, 'date' => $nextDay->toDateString()], $statement);
     $later = ReconcileTaxAccount::reconcile($this->company, $laterStatement, $nextDay, $nextDay);
     expect(array_column($later['transactions'], 'status'))->toBe([TaxAccountMatcher::REVIEW, TaxAccountMatcher::REVIEW]);
+
+    // The real booking action must also refuse a stale/direct request.
+    config([
+        'services.skatteverket.environment' => 'test',
+        'services.skatteverket.oauth_client_id' => 'fake-oauth',
+        'services.skatteverket.oauth_client_secret' => 'fake-oauth-secret',
+        'services.skatteverket.api_client_id' => 'fake-api',
+        'services.skatteverket.api_client_secret' => 'fake-api-secret',
+        'services.skatteverket.pilot_users' => '',
+    ]);
+    SkatteverketToken::create([
+        'user_id' => $this->owner->id,
+        'access_token' => 'synthetic-access-token',
+        'scope' => 'ska',
+        'expires_at' => now()->addHour(),
+    ]);
+    Http::fake([
+        'https://api.test.skatteverket.se/beskattning/skattekonto/v2/skattekonton/*/transaktioner*' => Http::response([
+            'datumFrom' => $day->toDateString(),
+            'tidigareTransaktioner' => array_map(fn (array $row): array => [
+                'transaktionsidentitet' => $row['id'],
+                'transaktionsdatum' => $row['date'],
+                'ranteberakningsdatum' => $row['interestDate'],
+                'transaktionstext' => $row['text'],
+                'beloppSkatteverket' => $row['skatteverket'],
+            ], $statement),
+        ]),
+    ]);
+    $voucherCount = Voucher::query()->count();
+
+    expect(fn () => app(BookTaxAccountTransaction::class)($this->owner, $this->company, 10001, 2710, $day, $day))
+        ->toThrow(ValidationException::class, 'Kontrollera AGI och löneverifikationen')
+        ->and(fn () => app(BookTaxAccountTransaction::class)($this->owner, $this->company, 10002, 2730, $day, $day))
+        ->toThrow(ValidationException::class, 'Kontrollera AGI och löneverifikationen')
+        ->and(Voucher::query()->count())->toBe($voucherCount)
+        ->and(TaxAccountPosting::query()->count())->toBe(0);
 
     [$stranger] = Bookkeeping::company();
     $this->actingAs($stranger)->get(route('payroll.payslips.pdf', $payslip))->assertNotFound();
