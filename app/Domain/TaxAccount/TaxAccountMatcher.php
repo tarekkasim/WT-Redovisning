@@ -32,12 +32,15 @@ final class TaxAccountMatcher
     /** Not found in the books: a posting can be proposed. */
     public const string MISSING = 'missing';
 
+    /** Possible overlap with a payroll settlement; no fresh posting or exact match. */
+    public const string REVIEW = 'review';
+
     /** Kronofogden's part or no amount: booked by hand, never proposed. */
     public const string MANUAL = 'manual';
 
     /**
      * @param  list<array{id: int, date: string, interestDate: ?string, text: string, skatteverket: ?int, kronofogden: ?int}>  $transactions
-     * @param  list<array{voucher_id: string, reference: string, date: string, amount_ore: int, corrected_by?: ?string}>  $entries  each voucher's net movement on 1630, debit positive
+     * @param  list<array{voucher_id: string, reference: string, date: string, amount_ore: int, corrected_by?: ?string, payroll?: bool}>  $entries  each voucher's net movement on 1630, debit positive
      * @param  array<int, array{voucher_id: ?string, reference: string, corrected?: bool}>  $booked  the vouchers NONOX booked from the tax account, by transaction id
      * @return array{transactions: list<array{id: int, date: string, interestDate: ?string, text: string, skatteverket: ?int, kronofogden: ?int, status: string, reference: ?string, previous: ?string}>, unmatched: list<array{voucher_id: string, reference: string, date: string, amount_ore: int}>}
      */
@@ -83,6 +86,17 @@ final class TaxAccountMatcher
             }
         }
 
+        // Keep the dates of active payroll credits even when exact matching
+        // later consumes a voucher. An unmatched AGI charge on one of these
+        // days must not be offered as a fresh full posting.
+        $payrollDays = [];
+
+        foreach ($entries as $entry) {
+            if (($entry['payroll'] ?? false) && isset($pool[$entry['voucher_id']]) && $entry['amount_ore'] < 0) {
+                $payrollDays[$entry['date']] = true;
+            }
+        }
+
         // One transaction, one voucher: the transaction day first, then the interest day.
         foreach (['date', 'interestDate'] as $day) {
             foreach ($result as $index => $transaction) {
@@ -125,6 +139,19 @@ final class TaxAccountMatcher
             }
 
             unset($pool[$key]);
+        }
+
+        foreach ($result as $index => $transaction) {
+            if ($transaction['status'] !== self::MISSING) {
+                continue;
+            }
+
+            $account = TaxAccountProposals::account($transaction['text'], (int) $transaction['skatteverket'], null);
+
+            if (in_array($account, [TaxAccountProposals::EMPLOYEE_TAX, TaxAccountProposals::EMPLOYER_CONTRIBUTIONS], true)
+                && (isset($payrollDays[$transaction['date']]) || ($transaction['interestDate'] !== null && isset($payrollDays[$transaction['interestDate']])))) {
+                $result[$index] = [...$transaction, 'status' => self::REVIEW];
+            }
         }
 
         return ['transactions' => array_values($result), 'unmatched' => array_values($pool)];

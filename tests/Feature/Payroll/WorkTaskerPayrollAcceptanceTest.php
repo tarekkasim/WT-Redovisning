@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 use App\Actions\Accounting\LockPeriod;
 use App\Actions\Payables\SavePaymentBankSettings;
+use App\Actions\TaxAccount\BookTaxAccountTransaction;
+use App\Actions\TaxAccount\ReconcileTaxAccount;
+use App\Domain\TaxAccount\TaxAccountMatcher;
+use App\Models\SkatteverketToken;
+use App\Models\TaxAccountPosting;
 use App\Models\Voucher;
 use App\Modules\Payroll\Actions\AddPayrollAccounts;
 use App\Modules\Payroll\Actions\AgiSubmissions;
@@ -144,6 +149,66 @@ it('reconciles the synthetic sick-pay run from calculation to PDF, salary file, 
         ->and($tax->taxVoucher->reference())->toBe('L2')
         ->and(fn () => $this->runs->postTax($this->owner, $tax->fresh(), CarbonImmutable::parse('2026-05-12')))->toThrow(ValidationException::class, 'bara en gång');
 
+    // QA #14: the fictional statement reports whole kronor, whereas L2
+    // currently moves 1630 by 15 476,54 kr. The existing posting must not
+    // cause either statement row to be offered as a fresh full posting.
+    // TODO(legal-verify): determine the explicit monthly rounding correction
+    // and payment-month handling; never alter an already posted voucher.
+    $day = CarbonImmutable::parse('2026-05-12');
+    $statement = [
+        ['id' => 10001, 'date' => '2026-05-12', 'interestDate' => '2026-05-12', 'text' => 'Avdragen skatt april 2026', 'skatteverket' => -5979, 'kronofogden' => null],
+        ['id' => 10002, 'date' => '2026-05-12', 'interestDate' => '2026-05-12', 'text' => 'Arbetsgivaravgift april 2026', 'skatteverket' => -9497, 'kronofogden' => null],
+    ];
+    $reconciliation = ReconcileTaxAccount::reconcile($this->company, $statement, $day, $day);
+
+    expect($reconciliation['transactions'])->toHaveCount(2)
+        ->and(array_column($reconciliation['transactions'], 'status'))->toBe([TaxAccountMatcher::REVIEW, TaxAccountMatcher::REVIEW])
+        ->and(array_column($reconciliation['transactions'], 'proposal'))->toBe([null, null])
+        ->and(array_column($reconciliation['unmatched'], 'amount_ore'))->toBe([-1547654]);
+
+    // Narrow statement window starts one day after the payroll booking,
+    // but Skatteverket's interest date still points to L2.
+    $nextDay = $day->addDay();
+    $laterStatement = array_map(fn (array $row): array => [...$row, 'date' => $nextDay->toDateString()], $statement);
+    $later = ReconcileTaxAccount::reconcile($this->company, $laterStatement, $nextDay, $nextDay);
+    expect(array_column($later['transactions'], 'status'))->toBe([TaxAccountMatcher::REVIEW, TaxAccountMatcher::REVIEW]);
+
+    // The real booking action must also refuse a stale/direct request.
+    config([
+        'services.skatteverket.environment' => 'test',
+        'services.skatteverket.oauth_client_id' => 'fake-oauth',
+        'services.skatteverket.oauth_client_secret' => 'fake-oauth-secret',
+        'services.skatteverket.api_client_id' => 'fake-api',
+        'services.skatteverket.api_client_secret' => 'fake-api-secret',
+        'services.skatteverket.pilot_users' => '',
+    ]);
+    SkatteverketToken::create([
+        'user_id' => $this->owner->id,
+        'access_token' => 'synthetic-access-token',
+        'scope' => 'ska',
+        'expires_at' => now()->addHour(),
+    ]);
+    Http::fake([
+        'https://api.test.skatteverket.se/beskattning/skattekonto/v2/skattekonton/*/transaktioner*' => Http::response([
+            'datumFrom' => $day->toDateString(),
+            'tidigareTransaktioner' => array_map(fn (array $row): array => [
+                'transaktionsidentitet' => $row['id'],
+                'transaktionsdatum' => $row['date'],
+                'ranteberakningsdatum' => $row['interestDate'],
+                'transaktionstext' => $row['text'],
+                'beloppSkatteverket' => $row['skatteverket'],
+            ], $statement),
+        ]),
+    ]);
+    $voucherCount = Voucher::query()->count();
+
+    expect(fn () => app(BookTaxAccountTransaction::class)($this->owner, $this->company, 10001, 2710, $day, $day))
+        ->toThrow(ValidationException::class, 'Kontrollera AGI och löneverifikationen')
+        ->and(fn () => app(BookTaxAccountTransaction::class)($this->owner, $this->company, 10002, 2730, $day, $day))
+        ->toThrow(ValidationException::class, 'Kontrollera AGI och löneverifikationen')
+        ->and(Voucher::query()->count())->toBe($voucherCount)
+        ->and(TaxAccountPosting::query()->count())->toBe(0);
+
     [$stranger] = Bookkeeping::company();
     $this->actingAs($stranger)->get(route('payroll.payslips.pdf', $payslip))->assertNotFound();
     $this->get(route('payroll.runs.show', $run))->assertNotFound();
@@ -162,4 +227,22 @@ it('does not post salary into a locked accounting period', function () {
         ->and($run->fresh()->posted_voucher_id)->toBeNull()
         ->and(VacationLiabilitySnapshot::query()->count())->toBe(0)
         ->and(Voucher::query()->count())->toBe(0);
+});
+
+it('keeps possible payroll overlaps separate from exact and unrelated tax account matches', function () {
+    $day = '2026-05-12';
+    $rows = [
+        ['id' => 1, 'date' => $day, 'interestDate' => $day, 'text' => 'Avdragen skatt april 2026', 'skatteverket' => -5979, 'kronofogden' => null],
+        ['id' => 2, 'date' => $day, 'interestDate' => $day, 'text' => 'Arbetsgivaravgift april 2026', 'skatteverket' => -9497, 'kronofogden' => null],
+    ];
+    $entry = ['voucher_id' => '1', 'reference' => 'L2', 'date' => $day, 'amount_ore' => -1547654, 'payroll' => true];
+    $statuses = fn (array $transactions, array $entries): array => array_column(TaxAccountMatcher::match($transactions, $entries, [])['transactions'], 'status');
+
+    expect($statuses($rows, [$entry]))->toBe([TaxAccountMatcher::REVIEW, TaxAccountMatcher::REVIEW])
+        ->and($statuses($rows, [[...$entry, 'amount_ore' => -1547600]]))->toBe([TaxAccountMatcher::MATCHED_SUM, TaxAccountMatcher::MATCHED_SUM])
+        ->and($statuses($rows, [[...$entry, 'amount_ore' => -597900]]))->toBe([TaxAccountMatcher::MATCHED, TaxAccountMatcher::REVIEW])
+        ->and($statuses($rows, [[...$entry, 'payroll' => false]]))->toBe([TaxAccountMatcher::MISSING, TaxAccountMatcher::MISSING])
+        ->and($statuses($rows, [[...$entry, 'date' => '2026-05-11']]))->toBe([TaxAccountMatcher::MISSING, TaxAccountMatcher::MISSING])
+        ->and($statuses($rows, [[...$entry, 'corrected_by' => '2'], ['voucher_id' => '2', 'reference' => 'A3', 'date' => $day, 'amount_ore' => 1547654]]))->toBe([TaxAccountMatcher::MISSING, TaxAccountMatcher::MISSING])
+        ->and($statuses([...$rows, [...$rows[0], 'id' => 3, 'text' => 'Moms april 2026']], [$entry]))->toBe([TaxAccountMatcher::REVIEW, TaxAccountMatcher::REVIEW, TaxAccountMatcher::MISSING]);
 });

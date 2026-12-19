@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\TaxAccount;
 
 use App\Domain\Accounting\LedgerBalances;
+use App\Domain\Accounting\VoucherSource;
 use App\Domain\Accounting\VoucherStatus;
 use App\Models\Account;
 use App\Models\FiscalYear;
@@ -51,9 +52,10 @@ final class TaxAccountLedger
      * Each posted voucher's net movement on 1630 between two days, and the
      * voucher that corrected it, if any.
      *
-     * @return list<array{voucher_id: string, reference: string, date: string, amount_ore: int, corrected_by: ?string}>
+     * @param  list<string>  $interestDays  additional days for payroll vouchers only
+     * @return list<array{voucher_id: string, reference: string, date: string, amount_ore: int, corrected_by: ?string, payroll: bool}>
      */
-    public static function entries(CarbonImmutable $from, CarbonImmutable $to): array
+    public static function entries(CarbonImmutable $from, CarbonImmutable $to, array $interestDays = []): array
     {
         $account = self::account();
 
@@ -66,11 +68,15 @@ final class TaxAccountLedger
             ->join('voucher_series', 'voucher_series.id', '=', 'vouchers.series_id')
             ->where('vouchers.status', VoucherStatus::Posted->value)
             ->where('voucher_rows.account_id', $account->id)
-            ->whereDate('vouchers.voucher_date', '>=', $from->toDateString())
-            ->whereDate('vouchers.voucher_date', '<=', $to->toDateString())
-            ->groupBy('vouchers.id', 'vouchers.voucher_date', 'voucher_series.code', 'vouchers.number', 'vouchers.corrected_by_voucher_id')
+            ->where(function ($query) use ($from, $to, $interestDays): void {
+                $query->whereBetween('vouchers.voucher_date', [$from->toDateString(), $to->toDateString()])
+                    ->orWhere(function ($query) use ($interestDays): void {
+                        $query->where('vouchers.source', VoucherSource::Payroll->value)->whereIn('vouchers.voucher_date', $interestDays);
+                    });
+            })
+            ->groupBy('vouchers.id', 'vouchers.voucher_date', 'voucher_series.code', 'vouchers.number', 'vouchers.corrected_by_voucher_id', 'vouchers.source')
             ->orderBy('vouchers.voucher_date')->orderBy('voucher_series.code')->orderBy('vouchers.number')
-            ->selectRaw('vouchers.id as voucher_id, vouchers.voucher_date as voucher_date, voucher_series.code as series_code, vouchers.number as voucher_number, vouchers.corrected_by_voucher_id as corrected_by, sum(voucher_rows.debit_ore - voucher_rows.credit_ore) as amount')
+            ->selectRaw('vouchers.id as voucher_id, vouchers.voucher_date as voucher_date, voucher_series.code as series_code, vouchers.number as voucher_number, vouchers.corrected_by_voucher_id as corrected_by, vouchers.source as voucher_source, sum(voucher_rows.debit_ore - voucher_rows.credit_ore) as amount')
             ->toBase()
             ->get()
             ->map(fn (object $row): array => [
@@ -79,6 +85,7 @@ final class TaxAccountLedger
                 'date' => CarbonImmutable::parse((string) $row->voucher_date)->toDateString(),
                 'amount_ore' => (int) $row->amount,
                 'corrected_by' => $row->corrected_by === null ? null : (string) $row->corrected_by,
+                'payroll' => $row->voucher_source === VoucherSource::Payroll->value,
             ])
             ->filter(fn (array $entry): bool => $entry['amount_ore'] !== 0)
             ->all());

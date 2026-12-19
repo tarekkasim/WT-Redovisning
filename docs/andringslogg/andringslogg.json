@@ -32,6 +32,14 @@
   ],
   "poster": [
     {
+      "id": "2026-12-19-wt-skattekonto-agi",
+      "datum": "2026-12-19T00:00:00+01:00",
+      "rubrik": "Skydd mot dubbelbokföring av AGI",
+      "beskrivning": "Skattekontots avstämning spärrar en möjlig redan bokförd AGI-transaktion från ny bokföring när en lönepost finns på samma dag. Differensen visas fortfarande och behöver granskas.",
+      "typ": "Rättat",
+      "omrade": "Bokföring"
+    },
+    {
       "id": "2026-12-18-wt-agi-avrundning",
       "datum": "2026-12-18T21:00:00+01:00",
       "rubrik": "Arbetsgivardeklarationens avrundning",
