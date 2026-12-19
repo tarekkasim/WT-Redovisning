@@ -15,7 +15,7 @@ case "${APP_URL:-}" in https://*) ;; *) fail "HTTPS APP_URL required";; esac
 [ "${DB_SSLMODE:-}" = "verify-full" ] || fail "verified TLS required"
 case "${DB_HOST:-}" in *-pooler.*) fail "direct endpoint required";; *.neon.tech) ;; *) fail "Neon host required";; esac
 [ "${DB_HOST:-}" = "${WT_STAGE_DB_HOST:-}" ] || fail "host does not match approved staging endpoint"
-[ -z "${DB_URL:-}${DB_MIGRATION_URL:-}${DB_MIGRATION_PASSWORD:-}${DB_MIGRATION_HOST:-}${DB_MIGRATION_PORT:-}${DB_DEMO_URL:-}${DB_DEMO_DATABASE:-}${DB_DEMO_USERNAME:-}${DB_DEMO_PASSWORD:-}" ] || fail "database URL or migration secret present"
+[ -z "${DB_URL:-}${DB_MIGRATION_URL:-}${DB_MIGRATION_PASSWORD:-}${DB_MIGRATION_HOST+x}${DB_MIGRATION_PORT+x}${DB_DEMO_URL:-}${DB_DEMO_DATABASE:-}${DB_DEMO_USERNAME:-}${DB_DEMO_PASSWORD:-}" ] || fail "database URL or migration secret present"
 [ -n "${DB_PASSWORD:-}" ] || fail "runtime credential missing"
 [ "${MAIL_MAILER:-}" = "array" ] || fail "outbound mail must stay disabled"
 [ "${QUEUE_CONNECTION:-}" = "sync" ] || fail "separate worker not supported in this preview"
