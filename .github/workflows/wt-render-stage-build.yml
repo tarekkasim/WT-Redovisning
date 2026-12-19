@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - chore/wt-render-stage
+      - chore/wt-stage-migration-guard
 permissions:
   contents: read
 jobs:
@@ -19,3 +20,11 @@ jobs:
             exit 1
           fi
           docker run --rm --entrypoint php wt-redovisning-stage -l /app/deploy/render/check-stage-db.php
+      - name: Validate migration guard without credentials
+        run: |
+          docker run --rm --entrypoint php wt-redovisning-stage -l /app/deploy/render/check-stage-owner.php
+          docker run --rm --entrypoint sh wt-redovisning-stage -n /app/deploy/render/migrate-stage.sh
+          if docker run --rm --entrypoint sh wt-redovisning-stage /app/deploy/render/migrate-stage.sh; then
+            echo "Unsafe: missing migration configuration accepted"
+            exit 1
+          fi
