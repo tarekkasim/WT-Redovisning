@@ -27,7 +27,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends postgresql-17 p
     && cp deploy/render-preview/preview.conf /etc/apache2/sites-available/000-default.conf \
     && chown -R www-data:www-data storage \
     && chmod -R go-w app bootstrap config database deploy public resources routes vendor \
-    && chmod 0755 deploy/render-preview/start.sh
+    && chmod 0755 deploy/render-preview/start.sh \
+    && printf 'StartServers 1\nMinSpareServers 1\nMaxSpareServers 2\nMaxRequestWorkers 2\nMaxConnectionsPerChild 100\n' > /etc/apache2/mods-available/mpm_prefork.conf \
+    && printf 'memory_limit=192M\nmax_execution_time=120\n' > /usr/local/etc/php/conf.d/wt-preview.ini
 ENV APP_ENV=staging APP_DEBUG=false LOG_CHANNEL=stderr
 EXPOSE 10000
 CMD ["/app/deploy/render-preview/start.sh"]
