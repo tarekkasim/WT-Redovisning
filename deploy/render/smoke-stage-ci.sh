@@ -64,10 +64,17 @@ docker run --rm "${common_args[@]}" -e WT_STAGE_MIGRATE_ONLY=1 \
   -e DB_MIGRATION_PASSWORD=synthetic-ci-owner --entrypoint /bin/sh \
   wt-redovisning-stage /app/deploy/render/migrate-stage.sh
 
-# Verify that the runtime cannot acquire DDL or append-only table write rights.
+# Prove the same connection authenticates as the expected runtime role, then
+# require the exact SQLSTATE for insufficient privilege (not any SQL error).
+[ "$(docker exec "$db" psql -U nonox_app -d "$db_name" -At -c 'SELECT current_user')" = nonox_app ]
 for statement in 'CREATE TABLE stage_forbidden (id integer)' 'UPDATE audit_logs SET id = id WHERE false' 'BEGIN; TRUNCATE audit_logs; ROLLBACK;'; do
-  if docker exec "$db" psql -U nonox_app -d "$db_name" -v ON_ERROR_STOP=1 -c "$statement"; then
+  if denial="$(docker exec "$db" psql -U nonox_app -d "$db_name" -v ON_ERROR_STOP=1 -v VERBOSITY=verbose -c "$statement" 2>&1)"; then
     echo "Runtime role unexpectedly permitted a forbidden operation"
+    exit 1
+  fi
+  if ! grep -q '42501' <<< "$denial"; then
+    printf '%s\n' "$denial" >&2
+    echo "Expected insufficient_privilege SQLSTATE"
     exit 1
   fi
 done
