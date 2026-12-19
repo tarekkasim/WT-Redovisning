@@ -16,7 +16,10 @@ describes this managed-service restriction. The role script and startup
 guard must not waive it; `nonox:doctor` must pass on the actual runtime
 connection.
 
-Keep Neon as an unused test resource; **do not deploy to it**. A full
+Keep Neon as an unused test resource; **do not deploy to it**. The current
+image is deliberately still restricted to an explicitly pinned Neon host;
+this is a hard block, not a supported fallback. A different host requires
+a separate reviewed adapter and new runtime checks before deployment. A full
 acceptance stage requires a dedicated PostgreSQL 16+ instance with
 administrative control of catalog function ACLs, isolated migration
 execution, verified TLS (if remote) and durable storage for non-disposable
