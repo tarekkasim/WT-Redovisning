@@ -17,12 +17,27 @@ try {
         AND NOT (rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls)
         AND NOT pg_has_role(current_user, 'nonox_owner', 'MEMBER')
         AND NOT has_schema_privilege(current_user, 'public', 'CREATE')
+        AND NOT has_database_privilege(current_user, current_database(), 'CREATE')
+        AND NOT EXISTS (SELECT 1 FROM pg_roles AS elevated WHERE elevated.rolname IN ('neon_superuser', 'pg_read_all_data', 'pg_write_all_data', 'pg_execute_server_program', 'pg_read_server_files', 'pg_write_server_files') AND pg_has_role(current_user, elevated.rolname, 'MEMBER'))
         AND NOT has_database_privilege(current_user, current_database(), 'TEMP')
         AND to_regclass('public.migrations') IS NOT NULL
+        AND NOT has_table_privilege(current_user, 'public.audit_logs', 'UPDATE,DELETE,TRUNCATE')
+        AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.vouchers'::regclass AND NOT tgisinternal AND tgenabled <> 'D')
+        AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.voucher_rows'::regclass AND NOT tgisinternal AND tgenabled <> 'D')
         AND NOT EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'public' AND tableowner = current_user)
         FROM pg_roles WHERE rolname = current_user")->fetchColumn();
     if ($row !== true && $row !== 't' && $row !== 1) {
         throw new RuntimeException('database role protections or schema missing');
+    }
+    $applied = $pdo->query('SELECT migration FROM public.migrations')->fetchAll(PDO::FETCH_COLUMN);
+    $files = glob('/app/database/migrations/*.php');
+    if ($files === false || $files === []) {
+        throw new RuntimeException('migration manifest unavailable');
+    }
+    foreach ($files as $file) {
+        if (! in_array(basename($file, '.php'), $applied, true)) {
+            throw new RuntimeException('pending schema migration');
+        }
     }
 } catch (Throwable) {
     fwrite(STDERR, "WT staging refused to start: isolated database, schema or runtime grants not verified.\n");
