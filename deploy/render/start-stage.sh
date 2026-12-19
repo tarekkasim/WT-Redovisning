@@ -4,6 +4,7 @@ fail() { printf '%s\n' "WT staging refused to start: $1" >&2; exit 1; }
 [ "${WT_STAGE_ONLY:-}" = "1" ] || fail "staging flag missing"
 [ "${APP_ENV:-}" = "staging" ] || fail "APP_ENV must be staging"
 [ "${APP_DEBUG:-}" = "false" ] || fail "debug must be disabled"
+[ "${SESSION_SECURE_COOKIE:-}" = "true" ] || fail "secure session cookie required"
 [ -n "${APP_KEY:-}" ] || fail "APP_KEY is missing"
 case "${APP_URL:-}" in https://*) ;; *) fail "HTTPS APP_URL required";; esac
 [ "${DB_CONNECTION:-}" = "pgsql" ] || fail "PostgreSQL required"
