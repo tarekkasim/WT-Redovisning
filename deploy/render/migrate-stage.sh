@@ -2,6 +2,7 @@
 # Run only in a freshly built, trusted staging image, never in the web service.
 # The separate owner secret must be injected by the operator at execution time.
 set -eu
+umask 077
 fail() { printf '%s\n' "WT stage migration refused: $1" >&2; exit 1; }
 [ "${WT_STAGE_MIGRATE_ONLY:-}" = "1" ] || fail "explicit migration flag required"
 [ "${APP_ENV:-}" = "staging" ] && [ "${APP_DEBUG:-}" = "false" ] || fail "incorrect application environment"
@@ -10,12 +11,13 @@ fail() { printf '%s\n' "WT stage migration refused: $1" >&2; exit 1; }
 [ "${DB_SSLMODE:-}" = "verify-full" ] && [ "${DB_PORT:-5432}" = "5432" ] || fail "verified TLS required"
 case "${DB_HOST:-}" in *-pooler.*) fail "direct endpoint required";; *.neon.tech) ;; *) fail "Neon host required";; esac
 [ "${DB_HOST:-}" = "${WT_STAGE_DB_HOST:-}" ] || fail "unexpected endpoint"
-[ -z "${DB_URL:-}${DB_MIGRATION_URL:-}${DB_MIGRATION_HOST:-}${DB_MIGRATION_PORT:-}${DB_DEMO_URL:-}" ] || fail "connection overrides forbidden"
+[ -z "${DB_URL:-}${DB_MIGRATION_URL:-}${DB_MIGRATION_HOST+x}${DB_MIGRATION_PORT+x}${DB_DEMO_URL:-}${DB_DEMO_DATABASE:-}${DB_DEMO_USERNAME:-}${DB_DEMO_PASSWORD:-}" ] || fail "connection overrides forbidden"
 [ -n "${DB_MIGRATION_PASSWORD:-}" ] || fail "migration credential missing"
 [ "${MAIL_MAILER:-}" = "array" ] && [ "${QUEUE_CONNECTION:-}" = "sync" ] || fail "external mail or queue prohibited"
 [ "${NONOX_HOSTED:-}" = "false" ] && [ "${SKATTEVERKET_ENVIRONMENT:-}" = "test" ] || fail "live integrations prohibited"
 [ -n "${APP_KEY:-}" ] || fail "temporary application key missing"
 
+export DB_PORT=5432
 cd /app
 # No cached config or compiled views from any running web instance.
 cache="$(mktemp -d)"
