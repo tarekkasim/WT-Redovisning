@@ -19,3 +19,10 @@ jobs:
             exit 1
           fi
           docker run --rm --entrypoint php wt-redovisning-stage -l /app/deploy/render/check-stage-db.php
+      - name: Reject insecure session-cookie setting before any database connection
+        run: |
+          if output=$(docker run --rm -e WT_STAGE_ONLY=1 -e SESSION_SECURE_COOKIE=false wt-redovisning-stage 2>&1); then
+            echo "Unsafe: insecure cookie configuration accepted"
+            exit 1
+          fi
+          printf '%s\n' "$output" | grep -Fx 'WT staging refused to start: secure session cookie required'
