@@ -113,6 +113,10 @@ Nej. Men lönemodulen kan inte stängas av, och löneåret kan inte avslutas, s�
 **Var ser jag om deklarationen stämmer med bokföringen?**
 Under **Lön → Rapporter → Avstämning**. Se [Rapporter och löneårets slut](/manual/lon/rapporter-och-lonearsskifte).
 
+## Avstämning mot skattekontot
+
+Under **Bokföring → Skattekontot** visas skillnaden mellan konto 1630 och Skatteverkets saldo. Om en AGI-transaktion inte matchar exakt och en löneverifikation redan krediterar 1630 samma transaktions- eller räntedag, visas **Kontrollera AGI och löneverifikationen innan du bokför. En lönepost finns redan på samma transaktions- eller räntedag.** i stället för en knapp för ny bokföring. Jämför period, belopp, deklaration och verifikation innan du gör en dokumenterad eventuell rättelse. Differensen visas fortfarande; ingen öresavrundning bokförs automatiskt.
+
 ## Läs också
 
 - [Gör en lönekörning](/manual/lon/lonekorning)

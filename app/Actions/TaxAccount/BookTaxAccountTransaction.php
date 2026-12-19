@@ -79,6 +79,10 @@ class BookTaxAccountTransaction
                 $row = collect(ReconcileTaxAccount::reconcile($company, $transactions['earlier'], $start, $day)['transactions'])->firstWhere('id', $transactionId)
                     ?? throw ValidationException::withMessages(['transaction' => __('Skatteverket visar inte transaktionen för perioden längre. Hämta skattekontot på nytt.')]);
 
+                if ($row['status'] === TaxAccountMatcher::REVIEW) {
+                    throw ValidationException::withMessages(['transaction' => __('Kontrollera AGI och löneverifikationen innan du bokför. En lönepost finns redan på samma transaktions- eller räntedag.')]);
+                }
+
                 if ($row['status'] !== TaxAccountMatcher::MISSING) {
                     throw ValidationException::withMessages(['transaction' => $row['status'] === TaxAccountMatcher::MANUAL
                         ? __('Transaktionen gäller Kronofogden eller saknar belopp hos Skatteverket. Bokför den för hand.')

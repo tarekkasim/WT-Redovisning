@@ -15209,5 +15209,6 @@
     "med hängavtal :rate": "with a hängavtal :rate",
     "på lön upp till :count prisbasbelopp per år": "on pay up to :count price base amounts per year",
     "Regeln :rule har inget värde som räcker för den här lönen på utbetalningsdagen :date. Kontrollera reglerna under Lön → Regler.": "The rule :rule has no value that covers this pay on the payment date :date. Check the rules under Payroll → Rules.",
-    "Arbetsgivardeklarationen kan inte skapas eftersom avgiftsunderlaget eller de sparade avgiftssatserna behöver kontrolleras.": "The employer declaration cannot be created because the contribution basis or saved contribution rates need to be reviewed."
+    "Arbetsgivardeklarationen kan inte skapas eftersom avgiftsunderlaget eller de sparade avgiftssatserna behöver kontrolleras.": "The employer declaration cannot be created because the contribution basis or saved contribution rates need to be reviewed.",
+    "Kontrollera AGI och löneverifikationen innan du bokför. En lönepost finns redan på samma transaktions- eller räntedag.": "Review the employer declaration and payroll voucher before posting. A payroll entry already exists on the same transaction or interest date."
 }

@@ -4,8 +4,8 @@ Systemdokumentation och behandlingshistorik enligt bokföringslagen och BFNAR
 2013:2 (`AGENTS.md` §10). Dokumentet beskriver hur systemet faktiskt fungerar i
 den här versionen och uppdateras i varje ändring som påverkar bokföringen.
 
-- Version: 0.164
-- Datum: 2026-12-18
+- Version: 0.165
+- Datum: 2026-12-19
 - Omfattning: företag, kontoplan, räkenskapsår, verifikationsserier,
   verifikationer och bokföring, underlag, konteringsmallar, rättelser,
   kontroll av huvudboken, ingående balanser, SIE-export och SIE-import,
@@ -3044,6 +3044,12 @@ inköpsorder (avsnitt 5j); kreditnotor stäms inte av.
   verifikation används en gång. Verifikationer som inte motsvaras av en
   transaktion visas för sig. En rättad verifikation används aldrig, och inte
   heller en rättelse som bara vänder den.
+- En negativ AGI-transaktion (avdragen skatt eller arbetsgivaravgift med
+  månad och år) utan exakt matchning spärras från ny bokföring via
+  skattekontot om en aktiv löneverifikation krediterar 1630 på samma
+  transaktions- eller ränteberäkningsdag. Den måste granskas manuellt; ingen
+  toleransmatchning, avrundningsbokning eller ändring av verifikationen görs.
+  Saldodifferensen förblir synlig. Spärren tillämpas även vid bokföringsanropet.
 - En transaktion som saknas bokförs bara när en person med behörigheten att
   bokföra verifikationer har valt motkonto och bekräftat. Transaktionen läses
   då på nytt från Skatteverket och måste fortfarande saknas. Den bokförs som
@@ -7205,3 +7211,4 @@ påverkar bokföringen och fakturan:
 | 0.162 | 2026-11-26 | Priser inklusive moms (ADR-082): en sparad rad från en prislista med priser inklusive moms vars momssats ändras får à-priset uträknat på nytt av det sparade bruttopriset med den nya momssatsen (avrundat nedåt, källan kvar), så att en konsument aldrig betalar mer än listpriset. Ett pris som skrivits för hand och rader från listor utan moms ändras inte. Ingenting bokförs och ingen verifikation, numrering eller hashkedja ändras. |
 | 0.163 | 2026-12-04 | Skattetabellernas sjunde kolumn (avsnittet om lönemodulen): öppna data med fältet "kolumn 7" läses in med sju kolumner, en textfil med sju kolumner bara för ett år med publicerad postbeskrivning (2023), och regeln "Skattetabellens kolumn efter födelseår" ger från 2027 kolumn 7 för personer födda 1960 i stället för lönekolumnerna 1 och 3 på anställdkortet, först när regeln är kontrollerad; en annan kolumn stoppar personens lön med ett besked. Skatteavdraget på 2710 kan därmed bli ett annat för dessa personer; verifikationens uppbyggnad, numrering och hashkedja ändras inte. |
 | 0.164 | 2026-12-18 | AGI (avsnitt 5b): huvuduppgiftens avgifter beräknas från deklarerade heltalsunderlag per avgiftssats, skatt summeras från individuppgifterna. Deklarationens belopp sparas separat från bokförda örebelopp så att avstämningen visar skillnaden. Inga lönebesked, bokförda verifikationer eller äldre inlämnade deklarationer ändras. |
+| 0.165 | 2026-12-19 | Skattekontot (5a4a): spärr mot nytt bokföringsförslag vid möjlig överlappande löneverifikation. Exakta matchningar och saldodifferensen bevaras; ingen automatisk avrundning eller ändring av bokförd verifikation. |

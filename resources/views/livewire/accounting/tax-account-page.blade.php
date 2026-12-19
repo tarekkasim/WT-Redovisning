@@ -141,6 +141,9 @@
                                             @case(TaxAccountMatcher::MATCHED_SUM)
                                                 {{ __('Bokförd tillsammans med dagens andra transaktioner (:reference)', ['reference' => $row['reference']]) }}
                                                 @break
+                                            @case(TaxAccountMatcher::REVIEW)
+                                                <span class="font-medium text-accent-800">{{ __('Kontrollera AGI och löneverifikationen innan du bokför. En lönepost finns redan på samma transaktions- eller räntedag.') }}</span>
+                                                @break
                                             @case(TaxAccountMatcher::MANUAL)
                                                 <span class="text-accent-800">{{ __('Bokförs för hand') }}</span>
                                                 @break

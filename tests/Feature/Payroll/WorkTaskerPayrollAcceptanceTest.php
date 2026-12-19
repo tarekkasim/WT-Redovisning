@@ -159,8 +159,9 @@ it('reconciles the synthetic sick-pay run from calculation to PDF, salary file, 
     $reconciliation = ReconcileTaxAccount::reconcile($this->company, $statement, $day, $day);
 
     expect($reconciliation['transactions'])->toHaveCount(2)
-        ->and(array_column($reconciliation['transactions'], 'status'))->not->toContain(TaxAccountMatcher::MISSING)
-        ->and(array_column($reconciliation['transactions'], 'proposal'))->toBe([null, null]);
+        ->and(array_column($reconciliation['transactions'], 'status'))->toBe([TaxAccountMatcher::REVIEW, TaxAccountMatcher::REVIEW])
+        ->and(array_column($reconciliation['transactions'], 'proposal'))->toBe([null, null])
+        ->and(array_column($reconciliation['unmatched'], 'amount_ore'))->toBe([-1547654]);
 
     [$stranger] = Bookkeeping::company();
     $this->actingAs($stranger)->get(route('payroll.payslips.pdf', $payslip))->assertNotFound();
@@ -180,4 +181,21 @@ it('does not post salary into a locked accounting period', function () {
         ->and($run->fresh()->posted_voucher_id)->toBeNull()
         ->and(VacationLiabilitySnapshot::query()->count())->toBe(0)
         ->and(Voucher::query()->count())->toBe(0);
+});
+
+it('keeps possible payroll overlaps separate from exact and unrelated tax account matches', function () {
+    $day = '2026-05-12';
+    $rows = [
+        ['id' => 1, 'date' => $day, 'interestDate' => $day, 'text' => 'Avdragen skatt april 2026', 'skatteverket' => -5979, 'kronofogden' => null],
+        ['id' => 2, 'date' => $day, 'interestDate' => $day, 'text' => 'Arbetsgivaravgift april 2026', 'skatteverket' => -9497, 'kronofogden' => null],
+    ];
+    $entry = ['voucher_id' => '1', 'reference' => 'L2', 'date' => $day, 'amount_ore' => -1547654, 'payroll' => true];
+    $statuses = fn (array $transactions, array $entries): array => array_column(TaxAccountMatcher::match($transactions, $entries, [])['transactions'], 'status');
+
+    expect($statuses($rows, [$entry]))->toBe([TaxAccountMatcher::REVIEW, TaxAccountMatcher::REVIEW])
+        ->and($statuses($rows, [[...$entry, 'amount_ore' => -1547600]]))->toBe([TaxAccountMatcher::MATCHED_SUM, TaxAccountMatcher::MATCHED_SUM])
+        ->and($statuses($rows, [[...$entry, 'payroll' => false]]))->toBe([TaxAccountMatcher::MISSING, TaxAccountMatcher::MISSING])
+        ->and($statuses($rows, [[...$entry, 'date' => '2026-05-11']]))->toBe([TaxAccountMatcher::MISSING, TaxAccountMatcher::MISSING])
+        ->and($statuses($rows, [[...$entry, 'corrected_by' => '2'], ['voucher_id' => '2', 'reference' => 'A3', 'date' => $day, 'amount_ore' => 1547654]]))->toBe([TaxAccountMatcher::MISSING, TaxAccountMatcher::MISSING])
+        ->and($statuses([...$rows, [...$rows[0], 'id' => 3, 'text' => 'Moms april 2026']], [$entry]))->toBe([TaxAccountMatcher::REVIEW, TaxAccountMatcher::REVIEW, TaxAccountMatcher::MISSING]);
 });
