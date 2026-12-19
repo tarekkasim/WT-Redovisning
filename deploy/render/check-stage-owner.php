@@ -15,6 +15,9 @@ try {
         AND current_user = 'nonox_owner'
         AND NOT (rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls)
         AND has_schema_privilege(current_user, 'public', 'CREATE')
+        AND has_database_privilege(current_user, current_database(), 'CREATE')
+        AND NOT has_database_privilege('nonox_app', current_database(), 'CREATE')
+        AND NOT EXISTS (SELECT 1 FROM pg_roles AS elevated WHERE elevated.rolname IN ('neon_superuser', 'pg_read_all_data', 'pg_write_all_data', 'pg_execute_server_program', 'pg_read_server_files', 'pg_write_server_files') AND pg_has_role('nonox_app', elevated.rolname, 'MEMBER'))
         AND NOT pg_has_role('nonox_app', current_user, 'MEMBER')
         AND NOT has_schema_privilege('nonox_app', 'public', 'CREATE')
         AND NOT has_database_privilege('nonox_app', current_database(), 'TEMP')
