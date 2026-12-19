@@ -4,6 +4,9 @@ on:
     branches:
       - chore/wt-render-stage
       - chore/wt-stage-migration-guard
+concurrency:
+  group: wt-stage-container-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
