@@ -1,0 +1,28 @@
+name: WT staging container build
+on:
+  push:
+    branches:
+      - chore/wt-render-stage
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build staging container without secrets
+        run: docker build -f deploy/render/Dockerfile -t wt-redovisning-stage .
+      - name: Ensure default startup fails closed
+        run: |
+          if docker run --rm wt-redovisning-stage; then
+            echo "Unsafe: missing stage configuration accepted"
+            exit 1
+          fi
+          docker run --rm --entrypoint php wt-redovisning-stage -l /app/deploy/render/check-stage-db.php
+      - name: Reject insecure session-cookie setting before any database connection
+        run: |
+          if output=$(docker run --rm -e WT_STAGE_ONLY=1 -e SESSION_SECURE_COOKIE=false wt-redovisning-stage 2>&1); then
+            echo "Unsafe: insecure cookie configuration accepted"
+            exit 1
+          fi
+          printf '%s\n' "$output" | grep -Fx 'WT staging refused to start: secure session cookie required'
