@@ -4,6 +4,7 @@ fail() { printf '%s\n' "WT disposable preview refused: $1" >&2; exit 1; }
 [ "${WT_DISPOSABLE_PREVIEW:-}" = "1" ] || fail "explicit disposable preview consent required"
 [ "${APP_ENV:-}" = staging ] || fail "staging environment required"
 [ "${APP_DEBUG:-}" = false ] || fail "debug disabled required"
+WT_PREVIEW_ACCESS="${WT_PREVIEW_ACCESS:-}"
 [ "${#WT_PREVIEW_ACCESS}" -ge 16 ] || fail "preview access password must have at least 16 characters"
 [ -z "${DB_URL:-}${DB_HOST:-}${DB_PASSWORD:-}${DB_MIGRATION_URL:-}${DB_MIGRATION_PASSWORD:-}${DB_DEMO_URL:-}${DB_DEMO_PASSWORD:-}" ] || fail "external database configuration is forbidden"
 export APP_URL="${RENDER_EXTERNAL_URL:-${APP_URL:-}}"
