@@ -163,6 +163,13 @@ it('reconciles the synthetic sick-pay run from calculation to PDF, salary file, 
         ->and(array_column($reconciliation['transactions'], 'proposal'))->toBe([null, null])
         ->and(array_column($reconciliation['unmatched'], 'amount_ore'))->toBe([-1547654]);
 
+    // Narrow statement window starts one day after the payroll booking,
+    // but Skatteverket's interest date still points to L2.
+    $nextDay = $day->addDay();
+    $laterStatement = array_map(fn (array $row): array => [...$row, 'date' => $nextDay->toDateString()], $statement);
+    $later = ReconcileTaxAccount::reconcile($this->company, $laterStatement, $nextDay, $nextDay);
+    expect(array_column($later['transactions'], 'status'))->toBe([TaxAccountMatcher::REVIEW, TaxAccountMatcher::REVIEW]);
+
     [$stranger] = Bookkeeping::company();
     $this->actingAs($stranger)->get(route('payroll.payslips.pdf', $payslip))->assertNotFound();
     $this->get(route('payroll.runs.show', $run))->assertNotFound();
@@ -194,6 +201,7 @@ it('keeps possible payroll overlaps separate from exact and unrelated tax accoun
 
     expect($statuses($rows, [$entry]))->toBe([TaxAccountMatcher::REVIEW, TaxAccountMatcher::REVIEW])
         ->and($statuses($rows, [[...$entry, 'amount_ore' => -1547600]]))->toBe([TaxAccountMatcher::MATCHED_SUM, TaxAccountMatcher::MATCHED_SUM])
+        ->and($statuses($rows, [[...$entry, 'amount_ore' => -597900]]))->toBe([TaxAccountMatcher::MATCHED, TaxAccountMatcher::REVIEW])
         ->and($statuses($rows, [[...$entry, 'payroll' => false]]))->toBe([TaxAccountMatcher::MISSING, TaxAccountMatcher::MISSING])
         ->and($statuses($rows, [[...$entry, 'date' => '2026-05-11']]))->toBe([TaxAccountMatcher::MISSING, TaxAccountMatcher::MISSING])
         ->and($statuses($rows, [[...$entry, 'corrected_by' => '2'], ['voucher_id' => '2', 'reference' => 'A3', 'date' => $day, 'amount_ore' => 1547654]]))->toBe([TaxAccountMatcher::MISSING, TaxAccountMatcher::MISSING])

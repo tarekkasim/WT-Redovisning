@@ -85,7 +85,18 @@ class ReconcileTaxAccount
     public static function reconcile(Company $company, array $earlier, CarbonImmutable $from, CarbonImmutable $to): array
     {
         $window = array_values(array_filter($earlier, fn (array $row): bool => $row['date'] >= $from->toDateString() && $row['date'] <= $to->toDateString()));
-        $matched = TaxAccountMatcher::match($window, TaxAccountLedger::entries($from, $to), TaxAccountLedger::booked(array_column($window, 'id')));
+        // An AGI charge's interest date can lie just outside the selected
+        // statement period. Include payroll entries on those days as well.
+        $interestDays = [];
+
+        foreach ($window as $row) {
+            if ($row['interestDate'] !== null && ($row['interestDate'] < $from->toDateString() || $row['interestDate'] > $to->toDateString())
+                && in_array(TaxAccountProposals::account($row['text'], (int) $row['skatteverket'], null), [TaxAccountProposals::EMPLOYEE_TAX, TaxAccountProposals::EMPLOYER_CONTRIBUTIONS], true)) {
+                $interestDays[] = $row['interestDate'];
+            }
+        }
+
+        $matched = TaxAccountMatcher::match($window, TaxAccountLedger::entries($from, $to, array_values(array_unique($interestDays))), TaxAccountLedger::booked(array_column($window, 'id')));
 
         $typical = array_map(fn (array $row): ?int => $row['status'] === TaxAccountMatcher::MISSING ? TaxAccountProposals::account($row['text'], (int) $row['skatteverket'], $company->legal_form) : null, $matched['transactions']);
         $proposals = self::proposals($company, array_values(array_filter($typical)), $to);
