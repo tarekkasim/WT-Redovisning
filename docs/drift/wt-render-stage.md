@@ -15,13 +15,14 @@ command. No real bookkeeping, documents, payroll or external integrations.
    process using the direct TLS connection and migration owner credential.
    Never store that credential in the Render web service. Do not run
    migrations in the Docker build or at web startup.
+   Use `docker run --rm --env-file <private-file> --entrypoint /bin/sh wt-redovisning-stage /app/deploy/render/migrate-stage.sh` from a fresh trusted image on an independent runner. The private file must be outside the repository, readable only by the operator and removed after use; it contains the same stage target flags as step 4, with `WT_STAGE_MIGRATE_ONLY=1` instead of `WT_STAGE_ONLY`, a temporary `APP_KEY`, and `DB_MIGRATION_PASSWORD`. The separate runner rejects connection overrides, validates the owner/target, applies grants after the migration, and exits nonzero on either failure. The runtime environment must never include the migration-only flag or password.
 3. Create a **new free** Docker web service in the EU region, with the
    reviewed staging branch and Dockerfile path `deploy/render/Dockerfile`,
    context repository root, manual deploys only, port 10000, health path
    `/up`. Check shared free quota first. Never upgrade the plan or alter
    Marketplace or production without approval.
 4. Configure runtime-only settings: `WT_STAGE_ONLY=1`,
-   `APP_ENV=staging`, `APP_DEBUG=false`, unique secret `APP_KEY`,
+   `APP_ENV=staging`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, unique secret `APP_KEY`,
    `APP_URL=https://<stage-host>`, `DB_CONNECTION=pgsql`, direct staging
    `DB_HOST` and independently verified `WT_STAGE_DB_HOST` (same direct endpoint), `DB_PORT=5432`, `DB_DATABASE=wt_redovisning_stage`,
    `DB_USERNAME=nonox_app`, secret `DB_PASSWORD`,
@@ -29,10 +30,10 @@ command. No real bookkeeping, documents, payroll or external integrations.
    `MAIL_MAILER=array`, `QUEUE_CONNECTION=sync`, `NONOX_HOSTED=false`,
    `SKATTEVERKET_ENVIRONMENT=test`, `WT_BRAND_NAME=WT Redovisning`,
    `WT_PREVIEW_LANDING=false`. Do not supply DB_URL, migration password,
-   live banking, payment, mail, or authority credentials.
+   demo overrides, live banking, payment, mail, or authority credentials.
 5. The image fails closed if the target or least-privileged runtime role
    cannot be verified. First verify /up, then verify the app using synthetic
-   accounts and real role/tenancy checks. Login needs a separate approved
+   accounts and real role/tenancy checks. Verify the actual session cookie is Secure over HTTPS. Login needs a separate approved
    test-only email delivery mechanism; array mail deliberately sends nothing.
    Files and local sessions may be lost on restart; tests involving durable
    attachments require a reviewed persistent-storage approach before release.
