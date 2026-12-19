@@ -1,0 +1,48 @@
+name: WT disposable preview smoke test
+on:
+  push:
+    branches:
+      - chore/wt-render-disposable-demo
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build preview without secrets
+        run: docker build -f deploy/render-preview/Dockerfile -t wt-disposable-preview .
+      - name: Reject startup without explicit preview flag
+        run: |
+          if docker run --rm wt-disposable-preview; then
+            echo "Unsafe: missing disposable preview consent accepted"
+            exit 1
+          fi
+      - name: Initialize local PostgreSQL and verify synthetic preview
+        run: |
+          docker run -d --name wt-preview -p 127.0.0.1:10000:10000 \
+            -e WT_DISPOSABLE_PREVIEW=1 -e APP_URL=https://preview.invalid \
+            -e WT_PREVIEW_ACCESS=synthetic-ci-only-preview-password \
+            wt-disposable-preview
+          ready=0
+          for i in $(seq 1 180); do
+            if curl -fsS --max-time 5 http://127.0.0.1:10000/up >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            if [ "$(docker inspect -f '{{.State.Running}}' wt-preview)" != true ]; then break; fi
+            sleep 2
+          done
+          test "$ready" = 1
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/prova)" = 401
+          curl -fsS -u preview:synthetic-ci-only-preview-password http://127.0.0.1:10000/prova -o /tmp/wt-preview.html
+          grep -Eiq 'Starta demon|Prova' /tmp/wt-preview.html
+          test "$(curl -sS -u preview:synthetic-ci-only-preview-password -o /dev/null -w '%{http_code}' http://127.0.0.1:10000/hq)" = 403
+          docker logs wt-preview 2>&1 | grep -F 'local database role checks passed'
+      - name: Preview diagnostics
+        if: always()
+        run: docker logs wt-preview || true
+      - name: Stop disposable container
+        if: always()
+        run: docker rm -f wt-preview || true
