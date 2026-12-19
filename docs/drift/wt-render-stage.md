@@ -11,7 +11,7 @@ command. No real bookkeeping, documents, payroll or external integrations.
 2. Verify the empty, dedicated Neon staging branch and database
    `wt_redovisning_stage`. Follow [database roles](databasroller.md) for role
    creation and grants; adapt only after confirming managed PostgreSQL
-   privileges. Run Laravel migrations and grants from a separate trusted
+   privileges. The migration owner may CREATE within this one stage database for trusted extensions such as pg_trgm and btree_gin; the application role must not. Managed Neon system-function permissions (including large-object creation) require separate validation before any production use. Run Laravel migrations and grants from a separate trusted
    process using the direct TLS connection and migration owner credential.
    Never store that credential in the Render web service. Do not run
    migrations in the Docker build or at web startup.
@@ -30,10 +30,10 @@ command. No real bookkeeping, documents, payroll or external integrations.
    `MAIL_MAILER=array`, `QUEUE_CONNECTION=sync`, `NONOX_HOSTED=false`,
    `SKATTEVERKET_ENVIRONMENT=test`, `WT_BRAND_NAME=WT Redovisning`,
    `WT_PREVIEW_LANDING=false`. Do not supply DB_URL, migration password,
-   demo overrides, live banking, payment, mail, or authority credentials.
+   demo overrides, live banking, payment, mail, or authority credentials. For share-register tests, configure a distinct stable secret NONOX_REGISTER_HASH_KEY; do not reuse APP_KEY.
 5. The image fails closed if the target or least-privileged runtime role
    cannot be verified. First verify /up, then verify the app using synthetic
-   accounts and real role/tenancy checks. Verify the actual session cookie is Secure over HTTPS. Login needs a separate approved
+   accounts and real role/tenancy checks. Verify the actual session cookie is Secure over HTTPS. Validate forwarded HTTPS and real client-IP handling behind the verified Render proxy before configuring trusted proxies; never blindly trust arbitrary forwarded headers. A successful health check is not sufficient. Login needs a separate approved
    test-only email delivery mechanism; array mail deliberately sends nothing.
    Files and local sessions may be lost on restart; tests involving durable
    attachments require a reviewed persistent-storage approach before release.
