@@ -28,3 +28,6 @@ jobs:
             echo "Unsafe: missing migration configuration accepted"
             exit 1
           fi
+      - name: Install a fresh isolated synthetic stage and verify access boundaries
+        timeout-minutes: 15
+        run: bash deploy/render/smoke-stage-ci.sh
